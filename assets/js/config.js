@@ -9,11 +9,13 @@ WEDO.config = {
   tagline: "Ecommerce growth agency",
   email: "wedoecom0@gmail.com",
 
-  // Contact form and booking requests are emailed here (free, through formsubmit.co).
-  // The first time a form is sent, FormSubmit emails this inbox an "Activate" link:
-  // click it once and every form after that arrives as a normal email.
-  // Leave empty to turn this off.
-  formInbox: "wedoecom0@gmail.com",
+  // Forms are checked for bots on the server (api/lead.js) and only real
+  // submissions are emailed. The inbox address lives on the server, not here.
+  leadEndpoint: "/api/lead",
+
+  // Cloudflare Turnstile "Site key" (public). Leave empty until you have one.
+  // The matching Secret key goes in Vercel as TURNSTILE_SECRET, never here.
+  turnstileSiteKey: "",
 
   // WhatsApp number in international format, digits only (no +, spaces or dashes).
   // Example for Pakistan: 923001234567

@@ -57,20 +57,70 @@
     if ((cfg.socials || {}).instagram) return "instagram";
     return null;
   }
-  /* Email a form straight to the inbox in config.js (formsubmit.co).
-     Resolves true only when FormSubmit confirms it was sent. */
-  function sendToInbox(subject, fields) {
-    if (!cfg.formInbox || !window.fetch) return Promise.resolve(false);
-    var body = { _subject: subject, _template: "table", _captcha: "false" };
-    Object.keys(fields).forEach(function (k) { if (fields[k]) body[k] = fields[k]; });
-    if (fields.email) body._replyto = fields.email;
-    return fetch("https://formsubmit.co/ajax/" + encodeURIComponent(cfg.formInbox), {
+  /* ---------- Protected form sending ----------
+     Forms go to the server checker (api/lead.js), which emails only genuine
+     submissions. Here we add the bot signals it needs: the hidden honeypot,
+     how long the form took to fill, and the Turnstile token. */
+  var TURNSTILE_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  var turnstileLoad = null;
+  function loadTurnstile() {
+    if (!cfg.turnstileSiteKey) return Promise.resolve(null);
+    if (!turnstileLoad) {
+      turnstileLoad = new Promise(function (resolve) {
+        var s = document.createElement("script");
+        s.src = TURNSTILE_URL; s.async = true; s.defer = true;
+        s.onload = function () { resolve(window.turnstile || null); };
+        s.onerror = function () { resolve(null); };
+        document.head.appendChild(s);
+      });
+    }
+    return turnstileLoad;
+  }
+  // Adds the human check to a form. Returns a function that gives the token.
+  function protectForm(form) {
+    form._startedAt = Date.now();
+    var holder = form.querySelector(".ts-holder");
+    if (!holder) {
+      holder = document.createElement("div");
+      holder.className = "ts-holder";
+      var foot = form.querySelector(".form-foot");
+      form.insertBefore(holder, foot || null);
+    }
+    var widgetId = null;
+    loadTurnstile().then(function (ts) {
+      if (!ts) return;
+      widgetId = ts.render(holder, { sitekey: cfg.turnstileSiteKey, theme: "dark", appearance: "interaction-only", size: "flexible" });
+    });
+    return {
+      token: function () { try { return widgetId !== null && window.turnstile ? window.turnstile.getResponse(widgetId) || "" : ""; } catch (e) { return ""; } },
+      reset: function () { try { if (widgetId !== null && window.turnstile) window.turnstile.reset(widgetId); } catch (e) {} }
+    };
+  }
+  function looksLikeBot(form) {
+    var hp = form.elements.company_site;
+    return (hp && hp.value) || (Date.now() - (form._startedAt || 0) < 3000);
+  }
+  // Resolves { ok, status, error, fields }.
+  function submitLead(kind, form, guard, fields) {
+    var payload = {
+      kind: kind,
+      fields: fields,
+      hp: form.elements.company_site ? form.elements.company_site.value : "",
+      elapsed: Date.now() - (form._startedAt || Date.now()),
+      token: guard ? guard.token() : ""
+    };
+    if (looksLikeBot(form)) return Promise.resolve({ ok: true, status: 200, dropped: true });
+    if (!cfg.leadEndpoint || !window.fetch) return Promise.resolve({ ok: false, status: 0 });
+    return fetch(cfg.leadEndpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(body)
-    }).then(function (r) { return r.ok ? r.json() : {}; })
-      .then(function (j) { return String(j && j.success) === "true"; })
-      .catch(function () { return false; });
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (guard && !r.ok) guard.reset();
+        return { ok: r.ok && j.ok === true, status: r.status, error: j.error, fields: j.fields };
+      });
+    }).catch(function () { return { ok: false, status: 0 }; });
   }
   function copyText(text) {
     try { if (navigator.clipboard) navigator.clipboard.writeText(text); } catch (e) {}
@@ -208,6 +258,7 @@
           "<small>Includes a free audit of your store and ad creatives.</small>" +
           '<button class="btn btn--primary" type="submit">Send call request</button>' +
         "</div>" +
+        '<label class="hp" aria-hidden="true">Leave this empty <input name="company_site" tabindex="-1" autocomplete="off"></label>' +
         '<div class="form-status" id="bm-status" role="status"></div>' +
       "</form>";
 
@@ -221,7 +272,9 @@
       });
     });
 
-    $("#booking-modal-form", root).addEventListener("submit", function (e) {
+    var bookingForm = $("#booking-modal-form", root);
+    bookingForm._guard = protectForm(bookingForm);
+    bookingForm.addEventListener("submit", function (e) {
       e.preventDefault();
       var form = e.currentTarget;
       var name = form.elements.name.value.trim();
@@ -262,13 +315,17 @@
       var subject = "Strategy call request: " + name;
       var submitBtn = form.querySelector("button[type=submit]");
       if (submitBtn) { submitBtn.disabled = true; submitBtn.dataset.label = submitBtn.textContent; submitBtn.textContent = "Sending…"; }
-      sendToInbox(subject, { name: name, email: email, store: storeUrl, focus: focus, preferred_time: dateLabel + " at " + timeLabel + " (" + tz + ")" })
-        .then(function (ok) {
-          status.className = "form-status is-success";
-          if (ok) {
+      submitLead("booking", form, form._guard, { name: name, email: email, store: storeUrl, focus: focus, preferred_time: dateLabel + " at " + timeLabel + " (" + tz + ")" })
+        .then(function (res) {
+          if (res.ok) {
+            status.className = "form-status is-success";
             status.innerHTML = "<b>Request sent.</b> Thanks, " + esc(name.split(" ")[0]) + ". We'll email you within one working day to confirm the exact time.";
+          } else if (res.status === 400 || res.status === 429) {
+            status.className = "form-status is-error";
+            status.innerHTML = esc(res.error || "Please check your details and try again.");
           } else {
             var sent = deliver(subject, summary);
+            status.className = "form-status is-success";
             status.innerHTML = deliveryHtml(sent, "bm-copy") + (sent.channel ? '<p style="margin:.75rem 0 0">We\'ll confirm the exact time when we reply.</p>' : "");
             bindCopy(status, "bm-copy", summary);
           }
@@ -854,6 +911,7 @@
     var form = $("#inquiry-form");
     if (!form) return;
     var status = $(".form-status", form);
+    var guard = protectForm(form);
     var params = new URLSearchParams(location.search);
 
     var svc = params.get("service");
@@ -940,7 +998,6 @@
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (form.elements.company_site && form.elements.company_site.value) return;
       if (!validate()) return;
       var d = collect();
       var brief = buildGrowthBrief(d);
@@ -950,19 +1007,25 @@
         store.saveLead(Object.assign({ type: "Inquiry Form", recommendedTier: brief.recommendedTier }, d));
       }
 
-      if (cfg.formInbox) {
-        btn.disabled = true; btn.textContent = "Sending…";
-        sendToInbox("Growth inquiry: " + d.business, {
-          name: d.name, business: d.business, email: d.email, store: d.website, services: d.services,
-          monthly_ad_budget: d.budget, challenges: d.challenges, goals: d.goals,
-          suggested_package: brief.recommendedTier
-        }).then(function (ok) {
-          if (ok) form.reset();
-          renderConfirmation(d, brief, ok);
-          btn.disabled = false; btn.textContent = "Send inquiry";
-        });
-        return;
-      }
+      btn.disabled = true; btn.textContent = "Sending…";
+      submitLead("inquiry", form, guard, {
+        name: d.name, business: d.business, email: d.email, store: d.website, services: d.services,
+        monthly_ad_budget: d.budget, challenges: d.challenges, goals: d.goals,
+        suggested_package: brief.recommendedTier
+      }).then(function (res) {
+        btn.disabled = false; btn.textContent = "Send inquiry";
+        if (res.ok) { form.reset(); form._startedAt = Date.now(); renderConfirmation(d, brief, true); return; }
+        if (res.status === 400 || res.status === 429) {
+          var map = { store: "website", monthly_ad_budget: "budget" };
+          Object.keys(res.fields || {}).forEach(function (k) { setError(map[k] || k, res.fields[k]); });
+          status.className = "form-status is-error";
+          status.textContent = res.error || "Please check your details and try again.";
+          status.focus();
+          return;
+        }
+        renderConfirmation(d, brief, false);
+      });
+      return;
 
       if (!gf.formId) {
         renderConfirmation(d, brief, false);
