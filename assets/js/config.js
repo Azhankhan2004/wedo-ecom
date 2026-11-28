@@ -7,7 +7,13 @@ window.WEDO = window.WEDO || {};
 WEDO.config = {
   brand: "WeDo Ecom",
   tagline: "Ecommerce growth agency",
-  email: "hello@wedoecom.com", // TODO: replace with your real email
+  email: "wedoecom0@gmail.com",
+
+  // Contact form and booking requests are emailed here (free, through formsubmit.co).
+  // The first time a form is sent, FormSubmit emails this inbox an "Activate" link:
+  // click it once and every form after that arrives as a normal email.
+  // Leave empty to turn this off.
+  formInbox: "wedoecom0@gmail.com",
 
   // WhatsApp number in international format, digits only (no +, spaces or dashes).
   // Example for Pakistan: 923001234567

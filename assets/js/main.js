@@ -57,6 +57,21 @@
     if ((cfg.socials || {}).instagram) return "instagram";
     return null;
   }
+  /* Email a form straight to the inbox in config.js (formsubmit.co).
+     Resolves true only when FormSubmit confirms it was sent. */
+  function sendToInbox(subject, fields) {
+    if (!cfg.formInbox || !window.fetch) return Promise.resolve(false);
+    var body = { _subject: subject, _template: "table", _captcha: "false" };
+    Object.keys(fields).forEach(function (k) { if (fields[k]) body[k] = fields[k]; });
+    if (fields.email) body._replyto = fields.email;
+    return fetch("https://formsubmit.co/ajax/" + encodeURIComponent(cfg.formInbox), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (j) { return String(j && j.success) === "true"; })
+      .catch(function () { return false; });
+  }
   function copyText(text) {
     try { if (navigator.clipboard) navigator.clipboard.writeText(text); } catch (e) {}
   }
@@ -244,10 +259,21 @@
         "Name: " + name + "\nEmail: " + email +
         (storeUrl ? "\nStore: " + storeUrl : "") + "\nFocus: " + focus;
 
-      var sent = deliver("Strategy call request: " + name, summary);
-      status.className = "form-status is-success";
-      status.innerHTML = deliveryHtml(sent, "bm-copy") + (sent.channel ? '<p style="margin:.75rem 0 0">We\'ll confirm the exact time when we reply.</p>' : "");
-      bindCopy(status, "bm-copy", summary);
+      var subject = "Strategy call request: " + name;
+      var submitBtn = form.querySelector("button[type=submit]");
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.dataset.label = submitBtn.textContent; submitBtn.textContent = "Sending…"; }
+      sendToInbox(subject, { name: name, email: email, store: storeUrl, focus: focus, preferred_time: dateLabel + " at " + timeLabel + " (" + tz + ")" })
+        .then(function (ok) {
+          status.className = "form-status is-success";
+          if (ok) {
+            status.innerHTML = "<b>Request sent.</b> Thanks, " + esc(name.split(" ")[0]) + ". We'll email you within one working day to confirm the exact time.";
+          } else {
+            var sent = deliver(subject, summary);
+            status.innerHTML = deliveryHtml(sent, "bm-copy") + (sent.channel ? '<p style="margin:.75rem 0 0">We\'ll confirm the exact time when we reply.</p>' : "");
+            bindCopy(status, "bm-copy", summary);
+          }
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = submitBtn.dataset.label; }
+        });
     });
   }
 
@@ -922,6 +948,20 @@
 
       if (store.saveLead) {
         store.saveLead(Object.assign({ type: "Inquiry Form", recommendedTier: brief.recommendedTier }, d));
+      }
+
+      if (cfg.formInbox) {
+        btn.disabled = true; btn.textContent = "Sending…";
+        sendToInbox("Growth inquiry: " + d.business, {
+          name: d.name, business: d.business, email: d.email, store: d.website, services: d.services,
+          monthly_ad_budget: d.budget, challenges: d.challenges, goals: d.goals,
+          suggested_package: brief.recommendedTier
+        }).then(function (ok) {
+          if (ok) form.reset();
+          renderConfirmation(d, brief, ok);
+          btn.disabled = false; btn.textContent = "Send inquiry";
+        });
+        return;
       }
 
       if (!gf.formId) {
