@@ -37,7 +37,7 @@ WEDO.config = {
   },
 
   socials: {
-    instagram: "", // TODO: e.g. "https://instagram.com/wedoecom" — empty links are hidden
+    instagram: "https://www.instagram.com/wedoecom0/",
     facebook: "",
     linkedin: "",
     tiktok: ""
