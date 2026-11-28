@@ -2,8 +2,8 @@
   "name": "WeDo Ecom",
   "short_name": "WeDo Ecom",
   "icons": [{ "src": "assets/img/favicon.svg", "sizes": "any", "type": "image/svg+xml" }],
-  "theme_color": "#FBF8F4",
-  "background_color": "#FBF8F4",
+  "theme_color": "#0E0E10",
+  "background_color": "#0E0E10",
   "display": "standalone",
   "start_url": "./index.html"
 }

@@ -147,7 +147,7 @@
           if (d2 < 32000) { lift = (1 - d2 / 32000) * 26; sy -= lift; }
           if (sx < -10 || sx > W + 10 || sy < 0 || sy > H) continue;
           var a = (0.08 + scale * 0.5) * (1 - zr / rows * 0.6) + lift / 60;
-          ctx.fillStyle = lift > 2 ? "rgba(64, 24, 33," + Math.min(0.95, a + 0.25) + ")" : "rgba(64, 24, 33," + Math.min(0.32, a * 0.6) + ")";
+          ctx.fillStyle = lift > 2 ? "rgba(232, 226, 223," + Math.min(0.95, a + 0.25) + ")" : "rgba(210, 199, 198," + Math.min(0.6, a) + ")";
           var rad = (lift > 2 ? 2.1 : 1.3) * scale + 0.35;
           ctx.beginPath(); ctx.arc(sx, sy, rad, 0, 6.283); ctx.fill();
         }
