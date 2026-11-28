@@ -18,6 +18,9 @@
  *
  * Settings (Vercel > Project > Settings > Environment Variables):
  *   FORM_INBOX        where leads are emailed (default: wedoecom0@gmail.com)
+ *   GMAIL_APP_PASSWORD  Google "App password" for the inbox account: sends
+ *                     straight through Gmail (most reliable). Without it,
+ *                     FormSubmit is used.
  *   TURNSTILE_SECRET  Cloudflare Turnstile secret key (turns the human check on)
  *   ALLOWED_ORIGINS   extra allowed origins, comma separated (optional)
  *   CAPTCHA_SECRET    signs the self-hosted CAPTCHA (required)
@@ -124,16 +127,55 @@ async function turnstileOk(token, ip) {
   }
 }
 
-/* ---------- Email (FormSubmit) ---------- */
-async function sendEmail(subject, fields) {
+/* ---------- Email ----------
+   Preferred: Gmail directly (set GMAIL_APP_PASSWORD, a Google "App password"
+   for the inbox account). Fallback: FormSubmit. */
+const LABELS = {
+  name: "Name", business: "Business", email: "Email", store: "Store", services: "Services",
+  monthly_ad_budget: "Monthly ad budget", challenges: "Challenges", goals: "Goals",
+  suggested_package: "Suggested package", focus: "Main focus", preferred_time: "Preferred time"
+};
+const escHtml = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function sendViaGmail(subject, fields) {
+  const nodemailer = require("nodemailer");
+  const user = process.env.GMAIL_USER || INBOX;
+  const transport = nodemailer.createTransport({
+    host: "smtp.gmail.com", port: 465, secure: true,
+    auth: { user, pass: String(process.env.GMAIL_APP_PASSWORD).replace(/\s+/g, "") }
+  });
+  const rows = Object.keys(fields).filter((k) => fields[k]).map((k) =>
+    `<tr><td style="padding:8px 12px;border:1px solid #ddd;background:#f6f1ee;font-weight:600;vertical-align:top">${escHtml(LABELS[k] || k)}</td>` +
+    `<td style="padding:8px 12px;border:1px solid #ddd;white-space:pre-wrap">${escHtml(fields[k])}</td></tr>`).join("");
+  const text = Object.keys(fields).filter((k) => fields[k]).map((k) => (LABELS[k] || k) + ": " + fields[k]).join("\n");
+  await transport.sendMail({
+    from: { name: "WeDo Ecom website", address: user },
+    to: INBOX,
+    replyTo: fields.email ? { name: fields.name || "", address: fields.email } : undefined,
+    subject,
+    text,
+    html: `<p style="font-family:Arial,sans-serif">New message from the WeDo Ecom website. Press Reply to answer the sender.</p><table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">${rows}</table>`
+  });
+  return { ok: true, why: "gmail" };
+}
+
+async function sendViaFormSubmit(subject, fields) {
   const body = Object.assign({ _subject: subject, _template: "table", _captcha: "false", _replyto: fields.email }, fields);
   const r = await fetch("https://formsubmit.co/ajax/" + encodeURIComponent(INBOX), {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json", Origin: SITE, Referer: SITE + "/contact.html" },
+    headers: {
+      "Content-Type": "application/json", Accept: "application/json", Origin: SITE, Referer: SITE + "/contact.html",
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+    },
     body: JSON.stringify(body)
   });
   const j = await r.json().catch(() => ({}));
-  return { ok: String(j.success) === "true", why: "HTTP " + r.status + " " + String(j.message || "").slice(0, 160) };
+  return { ok: String(j.success) === "true", why: "formsubmit HTTP " + r.status + " " + String(j.message || "").slice(0, 160) };
+}
+
+async function sendEmail(subject, fields) {
+  if (process.env.GMAIL_APP_PASSWORD) return sendViaGmail(subject, fields);
+  return sendViaFormSubmit(subject, fields);
 }
 
 /* ---------- Handler ---------- */

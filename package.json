@@ -1,0 +1,9 @@
+{
+  "name": "wedo-ecom",
+  "private": true,
+  "description": "WeDo Ecom website. Static pages plus small server functions in /api.",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "nodemailer": "^7.0.0"
+  }
+}
