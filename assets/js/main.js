@@ -914,21 +914,31 @@
     var status = $(".form-status", form);
     var guard = protectForm(form);
     var capBox = $(".captcha", form), capImg = capBox && $(".captcha-img", capBox);
-    function loadCaptcha() {
+    function loadCaptcha(attempt) {
       if (!capBox) return;
-      form._captchaToken = "";
+      attempt = attempt || 0;
+      form._captchaToken = ""; form._captchaAt = 0;
       if (form.elements.captcha) form.elements.captcha.value = "";
-      capImg.removeAttribute("src");
+      capBox.classList.add("is-loading"); capBox.classList.remove("is-failed");
       fetch("/api/captcha", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
-        if (!j.image) throw new Error("no image");
-        capImg.src = j.image; form._captchaToken = j.token;
-      }).catch(function () { setError("captcha", "We couldn't load the check. Press the refresh button to try again."); });
+        if (!j.image || !j.token) throw new Error("no image");
+        capImg.onload = function () { capBox.classList.remove("is-loading"); };
+        capImg.src = j.image; form._captchaToken = j.token; form._captchaAt = Date.now();
+        setError("captcha", "");
+      }).catch(function () {
+        if (attempt < 2) { setTimeout(function () { loadCaptcha(attempt + 1); }, 1200 * (attempt + 1)); return; }
+        capBox.classList.remove("is-loading"); capBox.classList.add("is-failed");
+        setError("captcha", "We couldn't load the security check. Press the refresh button to try again.");
+      });
     }
+    // Numbers expire after 10 minutes: fetch fresh ones before that.
+    function captchaFresh() { return form._captchaToken && Date.now() - form._captchaAt < 9 * 60 * 1000; }
     if (cfg.turnstileSiteKey && capBox) { capBox.remove(); capBox = null; }
     if (capBox) {
       loadCaptcha();
       $(".captcha-refresh", capBox).addEventListener("click", function () { setError("captcha", ""); loadCaptcha(); form.elements.captcha.focus(); });
       form.elements.captcha.addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 5); });
+      form.elements.captcha.addEventListener("focus", function () { if (!captchaFresh() && !capBox.classList.contains("is-loading")) loadCaptcha(); });
     }
     var params = new URLSearchParams(location.search);
 
@@ -1020,6 +1030,12 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!validate()) return;
+      if (capBox && !captchaFresh()) {
+        loadCaptcha();
+        setError("captcha", "The security check expired. Please type the new numbers.");
+        form.elements.captcha.focus();
+        return;
+      }
       var d = collect();
       var brief = buildGrowthBrief(d);
       var gf = cfg.googleForm || {}, btn = $("button[type=submit]", form);

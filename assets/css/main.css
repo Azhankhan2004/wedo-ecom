@@ -936,3 +936,10 @@ fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
 .captcha-refresh:hover { border-color: var(--accent); transform: rotate(-90deg); }
 .captcha-refresh svg { width: 20px; height: 20px; }
 .captcha-row input { flex: 1 1 140px; max-width: 220px; font-size: 1.15rem; letter-spacing: .2em; font-variant-numeric: tabular-nums; }
+.captcha-frame { position: relative; display: block; width: 230px; max-width: 100%; height: 76px; border-radius: 10px; background: #271318; box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
+.captcha-frame .captcha-img { box-shadow: none; }
+.captcha.is-loading .captcha-img, .captcha.is-failed .captcha-img { visibility: hidden; }
+.captcha.is-loading .captcha-frame::after, .captcha.is-failed .captcha-frame::after {
+  content: "Loading…"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: var(--fs-sm);
+}
+.captcha.is-failed .captcha-frame::after { content: "Couldn't load"; }
