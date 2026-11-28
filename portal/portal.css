@@ -1,14 +1,14 @@
 /* ==========================================================================
    WeDo Ecom Client Portal: styles
-   Same tokens as the public site (Blue Eclipse),
+   Same tokens as the public site (Black, Burgundy, White),
    tuned for a calm, readable dashboard.
    ========================================================================== */
 :root {
-  --black: #0F0E47; --grey-950: #1B1A4F; --grey-900: #272757; --grey-850: #2E2E66; --grey-800: #505081;
-  --line: #3C3C72; --line-soft: #2E2E66;
-  --text: #FFFFFF; --muted: #B4B4D4; --faint: #8686AC;
-  --accent: #8686AC; --accent-bright: #A9A9CF; --accent-dim: #505081; --accent-ink: #0F0E47;
-  --red: #e3a396; --amber: #e5c77d; --blue: #9fb8d9;
+  --black: #0E0E10; --grey-950: #271318; --grey-900: #401821; --grey-850: #262527; --grey-800: #5E3C43;
+  --line: #363637; --line-soft: #262527;
+  --text: #FBF8F4; --muted: #B4B2B0; --faint: #D2C7C6;
+  --accent: #D2C7C6; --accent-bright: #E8E2DF; --accent-dim: #5E3C43; --accent-ink: #0E0E10;
+  --red: #e3a396; --amber: #e5c77d; --blue: #D2C7C6;
   --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --r-sm: 8px; --r-md: 14px; --r-lg: 20px; --r-pill: 999px;
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -34,7 +34,7 @@ p { margin: 0; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 42px; padding: .55rem 1.1rem; border-radius: var(--r-pill); border: 1px solid var(--line); background: transparent; font-weight: 600; font-size: 14px; cursor: pointer; text-decoration: none; transition: background .2s, border-color .2s, color .2s, transform .2s var(--ease); white-space: nowrap; }
 .btn:hover { border-color: var(--accent-dim); color: var(--accent-text); }
 .btn:active { transform: scale(.98); }
-.btn--primary { background: #fff; border-color: #fff; color: var(--accent-ink); }
+.btn--primary { background: #FBF8F4; border-color: #FBF8F4; color: var(--accent-ink); }
 .btn--primary:hover { background: var(--accent-bright); border-color: var(--accent-bright); color: var(--accent-ink); }
 .btn--danger:hover { border-color: var(--red); color: var(--red); }
 .btn--sm { min-height: 34px; padding: .35rem .8rem; font-size: 13px; }
@@ -48,7 +48,7 @@ p { margin: 0; }
   background: var(--black); color: var(--text); font-size: 16px; transition: border-color .2s, box-shadow .2s;
 }
 .field textarea { min-height: 96px; resize: vertical; }
-.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent-dim); box-shadow: 0 0 0 3px rgba(134, 134, 172, .14); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent-dim); box-shadow: 0 0 0 3px rgba(210, 199, 198, .14); }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
 .form-grid .full { grid-column: 1 / -1; }
 @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
@@ -56,7 +56,7 @@ p { margin: 0; }
 .note { font-size: 13px; color: var(--faint); }
 .alert { padding: .8rem 1rem; border-radius: var(--r-md); font-size: 14px; border: 1px solid; }
 .alert--error { border-color: #6d3d34; background: rgba(227, 163, 150, .07); color: #f0c4ba; }
-.alert--ok { border-color: var(--accent-dim); background: rgba(134, 134, 172, .08); }
+.alert--ok { border-color: var(--accent-dim); background: rgba(210, 199, 198, .08); }
 
 /* ---------- Auth screens ---------- */
 .auth { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -90,7 +90,7 @@ p { margin: 0; }
 .mobile-head { display: none; }
 @media (max-width: 900px) {
   .app { grid-template-columns: 1fr; }
-  .side { position: fixed; inset: auto 0 0 0; top: auto; height: auto; z-index: 30; flex-direction: row; padding: .4rem; border-right: 0; border-top: 1px solid var(--line); background: rgba(15, 14, 71, .96); backdrop-filter: blur(12px); }
+  .side { position: fixed; inset: auto 0 0 0; top: auto; height: auto; z-index: 30; flex-direction: row; padding: .4rem; border-right: 0; border-top: 1px solid var(--line); background: rgba(14, 14, 16, .96); backdrop-filter: blur(12px); }
   .side .brand, .side-foot { display: none; }
   .side nav { display: flex; width: 100%; justify-content: space-around; gap: 0; }
   .nav-btn { flex-direction: column; gap: .15rem; font-size: 11px; padding: .45rem .35rem; flex: 1; align-items: center; text-align: center; }
@@ -127,7 +127,7 @@ p { margin: 0; }
 /* badges */
 .badge { display: inline-flex; align-items: center; gap: .35rem; padding: .18rem .6rem; border-radius: var(--r-pill); font-size: 12px; font-weight: 600; background: var(--grey-800); color: var(--muted); white-space: nowrap; }
 .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.badge--accent { color: var(--accent-text); background: rgba(134, 134, 172, .1); }
+.badge--accent { color: var(--accent-text); background: rgba(210, 199, 198, .1); }
 .badge--blue { color: var(--blue); background: rgba(159, 184, 217, .1); }
 .badge--amber { color: var(--amber); background: rgba(229, 199, 125, .1); }
 .badge--red { color: var(--red); background: rgba(227, 163, 150, .1); }
@@ -172,11 +172,11 @@ tr.clickable:hover td { background: var(--grey-900); }
 .seg button[aria-pressed="true"] { background: var(--grey-800); color: var(--text); }
 
 /* coming soon card */
-.soon { border-style: dashed; background: repeating-linear-gradient(135deg, transparent 0 14px, rgba(255, 255, 255, .012) 14px 28px), var(--grey-950); }
+.soon { border-style: dashed; background: repeating-linear-gradient(135deg, transparent 0 14px, rgba(251, 248, 244, .012) 14px 28px), var(--grey-950); }
 
 /* ---------- Dialog ---------- */
 dialog { width: min(640px, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--grey-950); color: var(--text); }
-dialog::backdrop { background: rgba(15, 14, 71, .75); backdrop-filter: blur(4px); }
+dialog::backdrop { background: rgba(14, 14, 16, .75); backdrop-filter: blur(4px); }
 .dlg { padding: 1.4rem; display: grid; gap: 1rem; }
 .dlg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
 .secret { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; padding: .8rem 1rem; border-radius: 10px; background: var(--black); border: 1px dashed var(--accent-dim); color: var(--accent-text); word-break: break-all; }

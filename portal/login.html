@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sign in | WeDo Ecom Client Portal</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#0F0E47">
+  <meta name="theme-color" content="#0E0E10">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/portal/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/portal/icon-192.png">
@@ -122,7 +122,7 @@
         for (var x = -30; x <= 30; x++) {
           var sx = W * 0.5 + x * 28 * s * 1.2, sy = y0 - (Math.sin(x * 0.25 + t * 2) * 10 + Math.cos(z * 0.35 + t * 1.5) * 12) * s * 1.6;
           if (sx < 0 || sx > W) continue;
-          ctx.fillStyle = "rgba(134, 134, 172," + Math.min(0.55, 0.08 + s * 0.45) + ")";
+          ctx.fillStyle = "rgba(210, 199, 198," + Math.min(0.55, 0.08 + s * 0.45) + ")";
           ctx.beginPath(); ctx.arc(sx, sy, 1.2 * s + 0.3, 0, 6.283); ctx.fill();
         }
       }
