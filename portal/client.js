@@ -56,7 +56,7 @@
           '<div class="card stat fade-in"><span>Active projects</span><b>' + active.length + '</b><span class="hint">' + d.projects.length + " in total</span></div>" +
           '<div class="card stat fade-in"><span>Tasks done</span><b>' + doneTasks + '</b><span class="hint">' + openTasks + " still open</span></div>" +
           '<div class="card stat fade-in"><span>Next milestone</span><b style="font-size:1.15rem">' + (nm ? esc(nm.m.title) : "None yet") + '</b><span class="hint">' + (nm ? esc(P.date(nm.m.due_date)) + " · " + esc(nm.p.name) : "We'll add milestones soon") + "</span></div>" +
-          '<div class="card stat fade-in' + (due ? "" : " stat--lime") + '"><span>Amount due</span><b>' + esc(P.moneyMap(d.billing.pending)) + '</b><span class="hint">' +
+          '<div class="card stat fade-in' + (due ? "" : " stat--accent") + '"><span>Amount due</span><b>' + esc(P.moneyMap(d.billing.pending)) + '</b><span class="hint">' +
             (due ? (dueIn < 0 ? "Overdue since " : "Next due ") + esc(P.date(due.due_date)) : "You're all paid up") + "</span></div>" +
         "</div>" +
 
@@ -131,7 +131,7 @@
       view.innerHTML = '<div class="topbar"><div><h1>Billing</h1><p>Your invoices and payment history.</p></div></div>' +
         '<div class="grid grid-3">' +
           '<div class="card stat"><span>Amount due</span><b>' + esc(P.moneyMap(d.billing.pending)) + "</b></div>" +
-          '<div class="card stat stat--lime"><span>Paid so far</span><b>' + esc(P.moneyMap(d.billing.paid)) + "</b></div>" +
+          '<div class="card stat stat--accent"><span>Paid so far</span><b>' + esc(P.moneyMap(d.billing.paid)) + "</b></div>" +
           '<div class="card stat"><span>Next payment date</span><b style="font-size:1.3rem">' + (due ? esc(P.date(due.due_date)) : "Nothing due") + '</b><span class="hint">' + (due ? esc(due.number + " · " + due.title) : "") + "</span></div>" +
         "</div>" +
         '<div class="card" style="margin-top:1rem"><div class="card-head"><h2>Invoices</h2></div>' +

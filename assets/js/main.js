@@ -35,7 +35,7 @@
     prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'
   };
-  var logoMark = '<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#c4cf86"/><path d="M7 10.5l3.4 11 3.2-8.4 3.2 8.4 3.4-11" fill="none" stroke="#1a1d0e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.5" cy="21" r="2" fill="#1a1d0e"/></svg>';
+  var logoMark = '<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#8686AC"/><path d="M7 10.5l3.4 11 3.2-8.4 3.2 8.4 3.4-11" fill="none" stroke="#0F0E47" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.5" cy="21" r="2" fill="#0F0E47"/></svg>';
 
   /* ---------- Links from config ---------- */
   var links = {
@@ -436,7 +436,7 @@
 
   /* ---------- Scroll Reveal ---------- */
   function initReveal() {
-    var targets = $$("main .section, .pillars .pillar, .process-strip li, .step, .tier, .case-row, .g-item, .why-item, .mv-grid > div, .cta-band");
+    var targets = $$("main .section, .pillars .pillar, .bento-card, .process-strip li, .step, .tier, .case-row, .g-item, .why-item, .mv-grid > div, .cta-band");
     if (!targets.length) return;
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || !("IntersectionObserver" in window)) {
@@ -460,51 +460,51 @@
   function placeholderArt(kind, seed, w, h) {
     w = w || 400; h = h || 500;
     var n = hash(seed || kind);
-    var tone = ["#2b2e24", "#23251f", "#2f3128", "#1f2220"][n % 4];
-    var lime = "#c4cf86", dim = "#8e9763", ink = "#0c0d0f";
+    var tone = ["#272757", "#232352", "#2e2e63", "#1f1e55"][n % 4];
+    var lime = "#8686AC", dim = "#505081", ink = "#161552";
     var cx = w / 2, cy = h / 2, s = Math.min(w, h);
-    var bg = '<defs><radialGradient id="g' + n + '" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="' + tone + '"/><stop offset="1" stop-color="#0e0f0d"/></radialGradient></defs>' +
+    var bg = '<defs><radialGradient id="g' + n + '" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="' + tone + '"/><stop offset="1" stop-color="#161552"/></radialGradient></defs>' +
       '<rect width="' + w + '" height="' + h + '" fill="url(#g' + n + ')"/>';
     var art = "";
     if (kind === "ugc") {
-      art = '<circle cx="' + cx + '" cy="' + (h * 0.42) + '" r="' + s * 0.13 + '" fill="#3a3d33"/>' +
-        '<path d="M' + (cx - s * 0.32) + " " + h + " Q " + cx + " " + (h * 0.5) + " " + (cx + s * 0.32) + " " + h + 'Z" fill="#33362d"/>' +
-        '<rect x="' + (cx - s * 0.3) + '" y="' + (h * 0.68) + '" width="' + s * 0.6 + '" height="' + s * 0.09 + '" rx="6" fill="#f2f2ee"/>' +
-        '<rect x="' + (cx - s * 0.22) + '" y="' + (h * 0.68 + s * 0.03) + '" width="' + s * 0.44 + '" height="' + s * 0.03 + '" rx="2" fill="#222"/>' +
+      art = '<circle cx="' + cx + '" cy="' + (h * 0.42) + '" r="' + s * 0.13 + '" fill="#505081"/>' +
+        '<path d="M' + (cx - s * 0.32) + " " + h + " Q " + cx + " " + (h * 0.5) + " " + (cx + s * 0.32) + " " + h + 'Z" fill="#3C3C72"/>' +
+        '<rect x="' + (cx - s * 0.3) + '" y="' + (h * 0.68) + '" width="' + s * 0.6 + '" height="' + s * 0.09 + '" rx="6" fill="#F4F4FA"/>' +
+        '<rect x="' + (cx - s * 0.22) + '" y="' + (h * 0.68 + s * 0.03) + '" width="' + s * 0.44 + '" height="' + s * 0.03 + '" rx="2" fill="#272757"/>' +
         '<rect x="' + w * 0.06 + '" y="' + h * 0.03 + '" width="' + w * 0.88 + '" height="4" rx="2" fill="#ffffff33"/>' +
         '<rect x="' + w * 0.06 + '" y="' + h * 0.03 + '" width="' + w * (0.2 + (n % 50) / 100) + '" height="4" rx="2" fill="#fff"/>';
     } else if (kind === "shopify") {
       var bw = w * 0.82, bx = (w - bw) / 2, by = h * 0.12, bh = h * 0.76;
-      art = '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="12" fill="' + ink + '" stroke="#2a2c31"/>' +
-        '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh * 0.08 + '" rx="12" fill="#16171a"/>' +
+      art = '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="12" fill="' + ink + '" stroke="#3C3C72"/>' +
+        '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh * 0.08 + '" rx="12" fill="#161552"/>' +
         '<rect x="' + (bx + bw * 0.06) + '" y="' + (by + bh * 0.16) + '" width="' + bw * 0.46 + '" height="' + bh * 0.5 + '" rx="8" fill="' + tone + '"/>' +
-        '<rect x="' + (bx + bw * 0.58) + '" y="' + (by + bh * 0.18) + '" width="' + bw * 0.3 + '" height="' + bh * 0.05 + '" rx="3" fill="#e9ebe4"/>' +
+        '<rect x="' + (bx + bw * 0.58) + '" y="' + (by + bh * 0.18) + '" width="' + bw * 0.3 + '" height="' + bh * 0.05 + '" rx="3" fill="#FFFFFF"/>' +
         '<rect x="' + (bx + bw * 0.58) + '" y="' + (by + bh * 0.28) + '" width="' + bw * 0.16 + '" height="' + bh * 0.04 + '" rx="3" fill="' + lime + '"/>' +
-        '<rect x="' + (bx + bw * 0.58) + '" y="' + (by + bh * 0.38) + '" width="' + bw * 0.34 + '" height="' + bh * 0.025 + '" rx="2" fill="#26282c"/>' +
-        '<rect x="' + (bx + bw * 0.58) + '" y="' + (by + bh * 0.44) + '" width="' + bw * 0.28 + '" height="' + bh * 0.025 + '" rx="2" fill="#26282c"/>' +
+        '<rect x="' + (bx + bw * 0.58) + '" y="' + (by + bh * 0.38) + '" width="' + bw * 0.34 + '" height="' + bh * 0.025 + '" rx="2" fill="#3C3C72"/>' +
+        '<rect x="' + (bx + bw * 0.58) + '" y="' + (by + bh * 0.44) + '" width="' + bw * 0.28 + '" height="' + bh * 0.025 + '" rx="2" fill="#3C3C72"/>' +
         '<rect x="' + (bx + bw * 0.58) + '" y="' + (by + bh * 0.56) + '" width="' + bw * 0.34 + '" height="' + bh * 0.08 + '" rx="' + bh * 0.04 + '" fill="' + lime + '"/>' +
-        '<rect x="' + (bx + bw * 0.06) + '" y="' + (by + bh * 0.74) + '" width="' + bw * 0.27 + '" height="' + bh * 0.18 + '" rx="6" fill="#1d1f23"/>' +
-        '<rect x="' + (bx + bw * 0.365) + '" y="' + (by + bh * 0.74) + '" width="' + bw * 0.27 + '" height="' + bh * 0.18 + '" rx="6" fill="#1d1f23"/>' +
-        '<rect x="' + (bx + bw * 0.67) + '" y="' + (by + bh * 0.74) + '" width="' + bw * 0.27 + '" height="' + bh * 0.18 + '" rx="6" fill="#1d1f23"/>';
+        '<rect x="' + (bx + bw * 0.06) + '" y="' + (by + bh * 0.74) + '" width="' + bw * 0.27 + '" height="' + bh * 0.18 + '" rx="6" fill="#505081"/>' +
+        '<rect x="' + (bx + bw * 0.365) + '" y="' + (by + bh * 0.74) + '" width="' + bw * 0.27 + '" height="' + bh * 0.18 + '" rx="6" fill="#505081"/>' +
+        '<rect x="' + (bx + bw * 0.67) + '" y="' + (by + bh * 0.74) + '" width="' + bw * 0.27 + '" height="' + bh * 0.18 + '" rx="6" fill="#505081"/>';
     } else if (kind === "product") {
       var pw = s * 0.26, ph = s * 0.46;
       art = '<ellipse cx="' + cx + '" cy="' + (cy + ph * 0.55) + '" rx="' + pw * 1.1 + '" ry="' + s * 0.03 + '" fill="#00000066"/>' +
-        '<rect x="' + (cx - pw / 2) + '" y="' + (cy - ph / 2) + '" width="' + pw + '" height="' + ph + '" rx="' + pw * 0.2 + '" fill="#d9dccf"/>' +
+        '<rect x="' + (cx - pw / 2) + '" y="' + (cy - ph / 2) + '" width="' + pw + '" height="' + ph + '" rx="' + pw * 0.2 + '" fill="#E6E6F2"/>' +
         '<rect x="' + (cx - pw * 0.22) + '" y="' + (cy - ph / 2 - s * 0.07) + '" width="' + pw * 0.44 + '" height="' + s * 0.08 + '" rx="4" fill="' + dim + '"/>' +
         '<rect x="' + (cx - pw * 0.34) + '" y="' + (cy - ph * 0.05) + '" width="' + pw * 0.68 + '" height="' + ph * 0.28 + '" rx="4" fill="' + lime + '"/>' +
         '<circle cx="' + (cx + s * 0.28) + '" cy="' + (cy - s * 0.25) + '" r="' + s * 0.05 + '" fill="' + lime + '" opacity=".5"/>';
     } else if (kind === "ad-creative") {
-      art = '<rect x="' + w * 0.08 + '" y="' + h * 0.1 + '" width="' + w * 0.6 + '" height="' + h * 0.07 + '" rx="4" fill="#e9ebe4"/>' +
-        '<rect x="' + w * 0.08 + '" y="' + h * 0.2 + '" width="' + w * 0.45 + '" height="' + h * 0.07 + '" rx="4" fill="#e9ebe4"/>' +
-        '<rect x="' + w * 0.08 + '" y="' + h * 0.31 + '" width="' + w * 0.3 + '" height="' + h * 0.035 + '" rx="3" fill="#6b6e67"/>' +
+      art = '<rect x="' + w * 0.08 + '" y="' + h * 0.1 + '" width="' + w * 0.6 + '" height="' + h * 0.07 + '" rx="4" fill="#FFFFFF"/>' +
+        '<rect x="' + w * 0.08 + '" y="' + h * 0.2 + '" width="' + w * 0.45 + '" height="' + h * 0.07 + '" rx="4" fill="#FFFFFF"/>' +
+        '<rect x="' + w * 0.08 + '" y="' + h * 0.31 + '" width="' + w * 0.3 + '" height="' + h * 0.035 + '" rx="3" fill="#8686AC"/>' +
         '<circle cx="' + w * 0.66 + '" cy="' + h * 0.66 + '" r="' + s * 0.24 + '" fill="' + tone + '" stroke="' + dim + '"/>' +
-        '<rect x="' + (w * 0.66 - s * 0.08) + '" y="' + (h * 0.66 - s * 0.15) + '" width="' + s * 0.16 + '" height="' + s * 0.3 + '" rx="8" fill="#d9dccf"/>' +
+        '<rect x="' + (w * 0.66 - s * 0.08) + '" y="' + (h * 0.66 - s * 0.15) + '" width="' + s * 0.16 + '" height="' + s * 0.3 + '" rx="8" fill="#E6E6F2"/>' +
         '<rect x="' + w * 0.08 + '" y="' + h * 0.82 + '" width="' + w * 0.32 + '" height="' + h * 0.08 + '" rx="' + h * 0.04 + '" fill="' + lime + '"/>';
     } else {
       art = '<circle cx="' + w * 0.3 + '" cy="' + h * 0.4 + '" r="' + s * 0.22 + '" fill="none" stroke="' + lime + '" stroke-width="2"/>' +
         '<circle cx="' + w * 0.55 + '" cy="' + h * 0.5 + '" r="' + s * 0.3 + '" fill="' + dim + '" opacity=".35"/>' +
-        '<rect x="' + w * 0.1 + '" y="' + h * 0.8 + '" width="' + w * 0.5 + '" height="' + h * 0.05 + '" rx="3" fill="#e9ebe4"/>' +
-        '<rect x="' + w * 0.1 + '" y="' + h * 0.88 + '" width="' + w * 0.3 + '" height="' + h * 0.03 + '" rx="2" fill="#6b6e67"/>';
+        '<rect x="' + w * 0.1 + '" y="' + h * 0.8 + '" width="' + w * 0.5 + '" height="' + h * 0.05 + '" rx="3" fill="#FFFFFF"/>' +
+        '<rect x="' + w * 0.1 + '" y="' + h * 0.88 + '" width="' + w * 0.3 + '" height="' + h * 0.03 + '" rx="2" fill="#8686AC"/>';
     }
     return '<svg viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + bg + art + "</svg>";
   }

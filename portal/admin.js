@@ -25,7 +25,7 @@
           '<div class="card stat fade-in"><span>Active clients</span><b>' + d.activeClients + "</b></div>" +
           '<div class="card stat fade-in"><span>Active projects</span><b>' + d.activeProjects + "</b></div>" +
           '<div class="card stat fade-in"><span>Waiting for payment</span><b>' + esc(d.pending.length ? d.pending.map(function (x) { return P.money(x.amount, x.currency); }).join(" + ") : P.money(0, "USD")) + "</b></div>" +
-          '<div class="card stat fade-in' + (d.overdueInvoices ? "" : " stat--lime") + '"><span>Overdue invoices</span><b' + (d.overdueInvoices ? ' style="color:var(--red)"' : "") + ">" + d.overdueInvoices + "</b></div>" +
+          '<div class="card stat fade-in' + (d.overdueInvoices ? "" : " stat--accent") + '"><span>Overdue invoices</span><b' + (d.overdueInvoices ? ' style="color:var(--red)"' : "") + ">" + d.overdueInvoices + "</b></div>" +
         "</div>" +
         '<div class="card" style="margin-top:1rem"><div class="card-head"><h2>Projects in motion</h2><button class="btn btn--sm btn--primary" type="button" data-new-project>' + P.icons.plus + "New project</button></div>" +
           (d.projects.length ? '<div class="list">' + d.projects.map(function (p) {

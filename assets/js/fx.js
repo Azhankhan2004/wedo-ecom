@@ -22,7 +22,7 @@
     var el = document.createElement("div");
     el.className = "fx-intro";
     el.setAttribute("aria-hidden", "true");
-    el.innerHTML = '<div class="fx-intro__mark"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#c4cf86"/><path d="M7 10.5l3.4 11 3.2-8.4 3.2 8.4 3.4-11" fill="none" stroke="#1a1d0e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.5" cy="21" r="2" fill="#1a1d0e"/></svg><span>WeDo <b>Ecom</b></span></div><div class="fx-intro__bar"></div>';
+    el.innerHTML = '<div class="fx-intro__mark"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#8686AC"/><path d="M7 10.5l3.4 11 3.2-8.4 3.2 8.4 3.4-11" fill="none" stroke="#0F0E47" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.5" cy="21" r="2" fill="#0F0E47"/></svg><span>WeDo <b>Ecom</b></span></div><div class="fx-intro__bar"></div>';
     document.body.appendChild(el);
     setTimeout(function () { el.remove(); }, 2000);
   }
@@ -98,7 +98,7 @@
     dotField(heroEl);
   }
 
-  /* A field of lime dots on a 3D plane that rolls like a wave
+  /* A field of lavender dots on a 3D plane that rolls like a wave
      and ripples where the cursor is. Pauses when out of view. */
   function dotField(host) {
     var canvas = document.createElement("canvas");
@@ -147,7 +147,7 @@
           if (d2 < 32000) { lift = (1 - d2 / 32000) * 26; sy -= lift; }
           if (sx < -10 || sx > W + 10 || sy < 0 || sy > H) continue;
           var a = (0.08 + scale * 0.5) * (1 - zr / rows * 0.6) + lift / 60;
-          ctx.fillStyle = lift > 2 ? "rgba(213,223,156," + Math.min(0.95, a + 0.25) + ")" : "rgba(196,207,134," + Math.min(0.6, a) + ")";
+          ctx.fillStyle = lift > 2 ? "rgba(169, 169, 207," + Math.min(0.95, a + 0.25) + ")" : "rgba(134, 134, 172," + Math.min(0.6, a) + ")";
           var rad = (lift > 2 ? 2.1 : 1.3) * scale + 0.35;
           ctx.beginPath(); ctx.arc(sx, sy, rad, 0, 6.283); ctx.fill();
         }

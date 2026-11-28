@@ -363,7 +363,7 @@
           "<h2>Service Package Pricing</h2>" +
           '<p class="muted" style="font-size:var(--fs-sm)">Leave a price blank to display "Custom quote".</p>' +
           services.map(function (svc) {
-            return '<div style="margin-bottom:1.5rem"><h3 style="margin-bottom:.75rem;color:var(--lime)">' + esc(svc.name) + '</h3><div class="form-grid">' +
+            return '<div style="margin-bottom:1.5rem"><h3 style="margin-bottom:.75rem;color:var(--accent)">' + esc(svc.name) + '</h3><div class="form-grid">' +
               svc.packages.map(function (p, pi) {
                 var key = svc.id + "__" + pi;
                 return '<div class="field"><label for="pk-' + key + '">' + esc(p.name) + " (" + esc(p.period || "") + ")</label>" +

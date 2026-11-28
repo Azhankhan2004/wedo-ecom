@@ -83,7 +83,7 @@
     edit: I('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
     check: I('<path d="M5 12l5 5 9-10"/>')
   };
-  P.logo = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#c4cf86"/><path d="M7 10.5l3.4 11 3.2-8.4 3.2 8.4 3.4-11" fill="none" stroke="#1a1d0e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.5" cy="21" r="2" fill="#1a1d0e"/></svg>';
+  P.logo = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#8686AC"/><path d="M7 10.5l3.4 11 3.2-8.4 3.2 8.4 3.4-11" fill="none" stroke="#0F0E47" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.5" cy="21" r="2" fill="#0F0E47"/></svg>';
 
   /* ---------- Toast ---------- */
   var toastEl, toastTimer;
