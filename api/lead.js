@@ -21,6 +21,7 @@
  *   GMAIL_APP_PASSWORD  Google "App password" for the inbox account: sends
  *                     straight through Gmail (most reliable). Without it,
  *                     FormSubmit is used.
+ *   RESEND_API_KEY    alternative to Gmail: a Resend (resend.com) API key
  *   TURNSTILE_SECRET  Cloudflare Turnstile secret key (turns the human check on)
  *   ALLOWED_ORIGINS   extra allowed origins, comma separated (optional)
  *   CAPTCHA_SECRET    signs the self-hosted CAPTCHA (required)
@@ -173,8 +174,32 @@ async function sendViaFormSubmit(subject, fields) {
   return { ok: String(j.success) === "true", why: "formsubmit HTTP " + r.status + " " + String(j.message || "").slice(0, 160) };
 }
 
+// Resend (resend.com): free plan. Without your own domain it sends from
+// onboarding@resend.dev, and only to the email address you signed up with,
+// so sign up with the inbox address (wedoecom0@gmail.com).
+async function sendViaResend(subject, fields) {
+  const rows = Object.keys(fields).filter((k) => fields[k]).map((k) =>
+    `<tr><td style="padding:8px 12px;border:1px solid #ddd;background:#f6f1ee;font-weight:600;vertical-align:top">${escHtml(LABELS[k] || k)}</td>` +
+    `<td style="padding:8px 12px;border:1px solid #ddd;white-space:pre-wrap">${escHtml(fields[k])}</td></tr>`).join("");
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + process.env.RESEND_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: process.env.RESEND_FROM || "WeDo Ecom website <onboarding@resend.dev>",
+      to: [INBOX],
+      reply_to: fields.email || undefined,
+      subject,
+      text: Object.keys(fields).filter((k) => fields[k]).map((k) => (LABELS[k] || k) + ": " + fields[k]).join("\n"),
+      html: `<p style="font-family:Arial,sans-serif">New message from the WeDo Ecom website. Press Reply to answer the sender.</p><table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">${rows}</table>`
+    })
+  });
+  const j = await r.json().catch(() => ({}));
+  return { ok: r.ok && !!j.id, why: "resend HTTP " + r.status + " " + String(j.message || j.name || "").slice(0, 160) };
+}
+
 async function sendEmail(subject, fields) {
   if (process.env.GMAIL_APP_PASSWORD) return sendViaGmail(subject, fields);
+  if (process.env.RESEND_API_KEY) return sendViaResend(subject, fields);
   return sendViaFormSubmit(subject, fields);
 }
 
