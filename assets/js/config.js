@@ -13,6 +13,9 @@ WEDO.config = {
   // submissions are emailed. The inbox address lives on the server, not here.
   leadEndpoint: "/api/lead",
 
+  // Discord links are hidden until this is true (turn on for the international launch).
+  showDiscord: false,
+
   // Cloudflare Turnstile "Site key" (public). Leave empty until you have one.
   // The matching Secret key goes in Vercel as TURNSTILE_SECRET, never here.
   turnstileSiteKey: "",

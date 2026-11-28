@@ -70,6 +70,14 @@ const SCHEMAS = {
       suggested_package: { max: 80 }
     }
   },
+  message: {
+    subject: (f) => "Website message: " + f.name,
+    fields: {
+      name: { max: 80, min: 2, required: true },
+      email: { max: 120, email: true, required: true },
+      message: { max: 2000, min: 10, required: true }
+    }
+  },
   booking: {
     subject: (f) => "Strategy call request: " + f.name,
     fields: {
@@ -106,7 +114,7 @@ function looksSpammy(f) {
   if (SPAM_WORDS.test(text)) return "spam words";
   if (/<\s*(a|script|iframe)\b|\[url=/i.test(text)) return "markup";
   if (f.name && (/https?:|www\.|\d{5,}/i.test(f.name))) return "odd name";
-  const long = (f.challenges || "") + " " + (f.goals || "");
+  const long = (f.challenges || "") + " " + (f.goals || "") + " " + (f.message || "");
   if (long.length > 40 && !/[aeiou]/i.test(long.replace(/[^a-z]/gi, "").slice(0, 200))) return "gibberish";
   if (/(.)\1{9,}/.test(text)) return "repeated characters";
   return "";
@@ -134,7 +142,7 @@ async function turnstileOk(token, ip) {
 const LABELS = {
   name: "Name", business: "Business", email: "Email", store: "Store", services: "Services",
   monthly_ad_budget: "Monthly ad budget", challenges: "Challenges", goals: "Goals",
-  suggested_package: "Suggested package", focus: "Main focus", preferred_time: "Preferred time"
+  suggested_package: "Suggested package", focus: "Main focus", preferred_time: "Preferred time", message: "Message"
 };
 const escHtml = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -244,8 +252,8 @@ module.exports = async function handler(req, res) {
   const { clean, errors } = validate(kind, input);
   if (Object.keys(errors).length) { log("rejected: invalid fields", kind); return reply(res, 400, { error: "Please check the highlighted fields.", fields: errors }); }
 
-  // The inquiry form needs the CAPTCHA (unless Cloudflare Turnstile is on).
-  if (kind === "inquiry" && !process.env.TURNSTILE_SECRET) {
+  // The inquiry form and the email popup need the CAPTCHA (unless Cloudflare Turnstile is on).
+  if ((kind === "inquiry" || kind === "message") && !process.env.TURNSTILE_SECRET) {
     let why;
     try { why = captcha.check(data.captchaToken, String(data.captchaAnswer || "")); } catch (e) { why = "unavailable"; }
     if (why) {

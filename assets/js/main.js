@@ -216,6 +216,99 @@
     return days;
   }
 
+
+  /* ---------- Reusable CAPTCHA box (same look as the contact form) ---------- */
+  function captchaHtml(id) {
+    return '<div class="field captcha" data-field="captcha">' +
+      '<label for="' + id + '">Security check: type the 5 numbers you see</label>' +
+      '<div class="captcha-row"><span class="captcha-frame"><img class="captcha-img" alt="Security check picture with 5 numbers" width="230" height="76"></span>' +
+      '<button class="captcha-refresh" type="button" aria-label="Show new numbers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>' +
+      '<input id="' + id + '" name="captcha" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="Type here" required></div>' +
+      '<span class="field-error" aria-live="polite"></span></div>';
+  }
+  function attachCaptcha(form) {
+    var box = $(".captcha", form);
+    if (!box || cfg.turnstileSiteKey) { if (box) box.remove(); return { fresh: function () { return true; }, reload: function () {}, error: function () {} }; }
+    var img = $(".captcha-img", box), input = form.elements.captcha, err = $(".field-error", box);
+    function error(msg) { box.classList.toggle("has-error", !!msg); err.textContent = msg || ""; input.setAttribute("aria-invalid", !!msg); }
+    function load(attempt) {
+      attempt = attempt || 0;
+      form._captchaToken = ""; form._captchaAt = 0; input.value = "";
+      box.classList.add("is-loading"); box.classList.remove("is-failed");
+      fetch("/api/captcha", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.image || !j.token) throw new Error("no image");
+        img.onload = function () { box.classList.remove("is-loading"); };
+        img.src = j.image; form._captchaToken = j.token; form._captchaAt = Date.now(); error("");
+      }).catch(function () {
+        if (attempt < 2) { setTimeout(function () { load(attempt + 1); }, 1200 * (attempt + 1)); return; }
+        box.classList.remove("is-loading"); box.classList.add("is-failed");
+        error("We couldn't load the security check. Press the refresh button to try again.");
+      });
+    }
+    function fresh() { return form._captchaToken && Date.now() - form._captchaAt < 9 * 60 * 1000; }
+    $(".captcha-refresh", box).addEventListener("click", function () { load(); input.focus(); });
+    input.addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 5); if (this.value.length === 5) error(""); });
+    input.addEventListener("focus", function () { if (!fresh() && !box.classList.contains("is-loading")) load(); });
+    load();
+    return { fresh: fresh, reload: load, error: error };
+  }
+
+  /* ---------- "Email us" popup: a short message form, sent to the inbox ---------- */
+  function openEmailModal() {
+    var html =
+      '<div class="modal-head">' +
+        '<div><h2>Email us</h2><p>Send us a message and we\'ll reply to your email within one working day.</p></div>' +
+        '<button class="modal-close" type="button" aria-label="Close">' + icons.close + "</button>" +
+      "</div>" +
+      '<form id="email-modal-form" novalidate>' +
+        '<div class="form-grid">' +
+          '<div class="field" data-field="name"><label for="em-name">Your name</label><input id="em-name" name="name" type="text" autocomplete="name" placeholder="Your full name" required><span class="field-error" aria-live="polite"></span></div>' +
+          '<div class="field" data-field="email"><label for="em-email">Your email</label><input id="em-email" name="email" type="email" autocomplete="email" placeholder="name@brand.com" required><span class="field-error" aria-live="polite"></span></div>' +
+          '<div class="field full" data-field="message"><label for="em-message">Message</label><textarea id="em-message" name="message" placeholder="How can we help?" required></textarea><span class="field-error" aria-live="polite"></span></div>' +
+        "</div>" +
+        captchaHtml("em-captcha") +
+        '<label class="hp" aria-hidden="true">Leave this empty <input name="company_site" tabindex="-1" autocomplete="off"></label>' +
+        '<div class="form-foot"><small>We only use your details to reply to you.</small><button class="btn btn--primary" type="submit">Send message</button></div>' +
+        '<div class="form-status" id="em-status" role="status"></div>' +
+      "</form>";
+    var root = openModal("Email us", html);
+    var form = $("#email-modal-form", root), status = $("#em-status", root);
+    var guard = protectForm(form), cap = attachCaptcha(form);
+    function fieldError(name, msg) {
+      var f = form.querySelector('[data-field="' + name + '"]'); if (!f) return;
+      if (name === "captcha") { cap.error(msg); return; }
+      f.classList.toggle("has-error", !!msg); $(".field-error", f).textContent = msg || "";
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = form.elements.name.value.trim(), email = form.elements.email.value.trim(), message = form.elements.message.value.trim();
+      var bad = false;
+      fieldError("name", name.length >= 2 ? "" : (bad = true, "Enter your name."));
+      fieldError("email", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? "" : (bad = true, "Enter a valid email, like name@brand.com."));
+      fieldError("message", message.length >= 10 ? "" : (bad = true, "Tell us a little more (at least 10 characters)."));
+      if (form.elements.captcha && !/^\d{5}$/.test(form.elements.captcha.value)) { bad = true; fieldError("captcha", "Type the 5 numbers from the picture."); }
+      if (bad) return;
+      if (form.elements.captcha && !cap.fresh()) { cap.reload(); fieldError("captcha", "The security check expired. Please type the new numbers."); return; }
+      var btn = $("button[type=submit]", form);
+      btn.disabled = true; btn.textContent = "Sending…";
+      submitLead("message", form, guard, { name: name, email: email, message: message }).then(function (res) {
+        btn.disabled = false; btn.textContent = "Send message";
+        if (res.ok) {
+          form.reset();
+          status.className = "form-status is-success";
+          status.innerHTML = "<b>Message sent.</b> Thanks, " + esc(name.split(" ")[0]) + ". We'll reply to " + esc(email) + " within one working day.";
+          cap.reload();
+          return;
+        }
+        if (res.newCaptcha) cap.reload();
+        Object.keys(res.fields || {}).forEach(function (k) { fieldError(k, res.fields[k]); });
+        status.className = "form-status is-error";
+        status.textContent = res.error || "We couldn't send your message just now. Please try again in a minute.";
+      });
+    });
+    setTimeout(function () { form.elements.name.focus(); }, 50);
+  }
+
   function openBookingModal() {
     var days = nextBusinessDays(6);
     var times = [
@@ -386,6 +479,22 @@
         return;
       }
 
+      if (type === "discord" && !cfg.showDiscord) {
+        var hideEl = a.closest("li") || a;
+        hideEl.hidden = true; hideEl.style.display = "none";
+        return;
+      }
+
+      if (type === "email") {
+        a.setAttribute("href", "contact.html#inquiry");
+        a.setAttribute("role", "button");
+        if (!a.dataset.modalBound) {
+          a.dataset.modalBound = "1";
+          a.addEventListener("click", function (e) { e.preventDefault(); openEmailModal(); });
+        }
+        return;
+      }
+
       if (type === "discord" && isPlaceholder(cfg.discordInvite, "discord")) {
         a.setAttribute("href", "contact.html#inquiry");
         if (!a.dataset.modalBound) {
@@ -413,7 +522,7 @@
       a.setAttribute("href", href);
       if (/^https?:/.test(href)) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); }
     });
-    $$("[data-email]", root).forEach(function (el) { el.textContent = cfg.email || ""; });
+    $$("[data-email]", root).forEach(function (el) { el.textContent = "Send us a message"; });
     $$("[data-icon]", root).forEach(function (el) { el.innerHTML = icons[el.getAttribute("data-icon")] || ""; });
   }
 
@@ -500,7 +609,7 @@
             '<li><a data-link="whatsapp">WhatsApp</a></li>' +
             '<li><a data-link="discord">Discord</a></li>' +
             '<li><a data-link="booking">Book a call</a></li>' +
-            '<li><a data-link="email">' + esc(cfg.email) + "</a></li>" + socialLinks + "</ul></div>" +
+            '<li><a data-link="email">Email us</a></li>' + socialLinks + "</ul></div>" +
         "</div>" +
         '<div class="footer-base"><span>© ' + new Date().getFullYear() + " WeDo Ecom. All rights reserved. Designed &amp; Developed by " +
           '<a class="credit-link" href="https://www.linkedin.com/in/azhankhan0/" target="_blank" rel="noopener" aria-label="Azhan Khan on LinkedIn (opens in a new tab)">Azhan Khan</a>.</span>' +
