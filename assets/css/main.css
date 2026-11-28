@@ -925,3 +925,14 @@ fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
 /* Cloudflare Turnstile human check (shows only when a visitor needs to tick it) */
 .ts-holder:empty { display: none; }
 .ts-holder { margin: .25rem 0 1rem; }
+
+/* Self-hosted CAPTCHA on the inquiry form */
+.captcha-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.captcha-img { width: 230px; max-width: 100%; height: 76px; border-radius: 10px; background: #271318; display: block; box-shadow: 0 0 0 1px var(--line); }
+.captcha-refresh {
+  width: 48px; height: 48px; flex: none; display: grid; place-items: center; cursor: pointer;
+  border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--text); transition: border-color .2s, transform .4s var(--ease);
+}
+.captcha-refresh:hover { border-color: var(--accent); transform: rotate(-90deg); }
+.captcha-refresh svg { width: 20px; height: 20px; }
+.captcha-row input { flex: 1 1 140px; max-width: 220px; font-size: 1.15rem; letter-spacing: .2em; font-variant-numeric: tabular-nums; }

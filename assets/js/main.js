@@ -107,7 +107,9 @@
       fields: fields,
       hp: form.elements.company_site ? form.elements.company_site.value : "",
       elapsed: Date.now() - (form._startedAt || Date.now()),
-      token: guard ? guard.token() : ""
+      token: guard ? guard.token() : "",
+      captchaToken: form._captchaToken || "",
+      captchaAnswer: form.elements.captcha ? form.elements.captcha.value.trim() : ""
     };
     if (looksLikeBot(form)) return Promise.resolve({ ok: true, status: 200, dropped: true });
     if (!cfg.leadEndpoint || !window.fetch) return Promise.resolve({ ok: false, status: 0 });
@@ -118,32 +120,31 @@
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (guard && !r.ok) guard.reset();
-        return { ok: r.ok && j.ok === true, status: r.status, error: j.error, fields: j.fields };
+        return { ok: r.ok && j.ok === true, status: r.status, error: j.error, fields: j.fields, newCaptcha: j.newCaptcha };
       });
     }).catch(function () { return { ok: false, status: 0 }; });
   }
   function copyText(text) {
     try { if (navigator.clipboard) navigator.clipboard.writeText(text); } catch (e) {}
   }
+  // Builds a fallback link for when sending fails. Nothing opens by itself:
+  // the visitor chooses whether to click.
   function deliver(subject, text) {
     var ch = deliveryChannel(), href = null;
     if (ch === "whatsapp") href = links.whatsapp(text);
     if (ch === "email") href = "mailto:" + cfg.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text);
-    if (ch === "instagram") { href = cfg.socials.instagram; copyText(text); }
-    if (href) {
-      if (ch === "email") location.href = href;
-      else window.open(href, "_blank", "noopener");
-    }
+    if (ch === "instagram") href = cfg.socials.instagram;
     return { channel: ch, href: href, text: text };
   }
   function deliveryHtml(sent, copyId) {
-    var again = sent.href ? ' If it didn\'t open, <a class="text-link" href="' + esc(sent.href) + '"' + (sent.channel === "email" ? "" : ' target="_blank" rel="noopener"') + ">open it again</a>." : "";
-    var msg = {
-      whatsapp: "<b>Almost done.</b> WhatsApp opened with your details filled in. Press send there, and we'll reply within one working day." + again,
-      email: "<b>Almost done.</b> Your email app opened with your details filled in. Press send, and we'll reply within one working day." + again,
-      instagram: "<b>Almost done.</b> We copied your details. Paste them in a message to us on Instagram, which just opened." + again
-    }[sent.channel] || "<b>Not sent yet.</b> Our contact details are still being set up. Copy your details below and keep them handy, then send them to us once our contact links are live.";
-    return msg + '<div class="btn-row" style="margin-top:.85rem"><button class="btn btn--ghost btn--sm" type="button" id="' + copyId + '">Copy my details</button></div>';
+    var label = { whatsapp: "Send on WhatsApp", email: "Email us instead", instagram: "Message us on Instagram" }[sent.channel];
+    var link = sent.href && label
+      ? '<a class="btn btn--primary btn--sm" href="' + esc(sent.href) + '"' + (sent.channel === "email" ? "" : ' target="_blank" rel="noopener"') + ">" + label + "</a>"
+      : "";
+    return "<b>We couldn't send your message just now.</b> Please try again in a minute" +
+      (link ? ", or reach us another way below." : ". You can copy your details to keep them handy.") +
+      '<div class="btn-row" style="margin-top:.85rem">' + link +
+      '<button class="btn btn--ghost btn--sm" type="button" id="' + copyId + '">Copy my details</button></div>';
   }
   function bindCopy(root, copyId, text) {
     var b = root.querySelector("#" + copyId);
@@ -912,6 +913,23 @@
     if (!form) return;
     var status = $(".form-status", form);
     var guard = protectForm(form);
+    var capBox = $(".captcha", form), capImg = capBox && $(".captcha-img", capBox);
+    function loadCaptcha() {
+      if (!capBox) return;
+      form._captchaToken = "";
+      if (form.elements.captcha) form.elements.captcha.value = "";
+      capImg.removeAttribute("src");
+      fetch("/api/captcha", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.image) throw new Error("no image");
+        capImg.src = j.image; form._captchaToken = j.token;
+      }).catch(function () { setError("captcha", "We couldn't load the check. Press the refresh button to try again."); });
+    }
+    if (cfg.turnstileSiteKey && capBox) { capBox.remove(); capBox = null; }
+    if (capBox) {
+      loadCaptcha();
+      $(".captcha-refresh", capBox).addEventListener("click", function () { setError("captcha", ""); loadCaptcha(); form.elements.captcha.focus(); });
+      form.elements.captcha.addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 5); });
+    }
     var params = new URLSearchParams(location.search);
 
     var svc = params.get("service");
@@ -925,7 +943,8 @@
       email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || "Enter a valid email, like name@brand.com."; },
       website: function (v) { return !v.trim() || /^(https?:\/\/)?[\w-]+(\.[\w-]+)+\S*$/i.test(v.trim()) || "Enter a valid link, like yourstore.com."; },
       budget: function (v) { return !!v || "Choose a monthly ad budget."; },
-      challenges: function (v) { return v.trim().length >= 10 || "Tell us a little more (at least 10 characters)."; }
+      challenges: function (v) { return v.trim().length >= 10 || "Tell us a little more (at least 10 characters)."; },
+      captcha: function (v) { return !form.elements.captcha || /^\d{5}$/.test(v.trim()) || "Type the 5 numbers from the picture."; }
     };
 
     function setError(name, msg) {
@@ -940,7 +959,8 @@
     function validate() {
       var ok = true, firstBad = null;
       Object.keys(rules).forEach(function (n) {
-        var el = form.elements[n], res = rules[n](el.value);
+        var el = form.elements[n]; if (!el) return;
+        var res = rules[n](el.value);
         setError(n, res === true ? "" : res);
         if (res !== true) { ok = false; firstBad = firstBad || el; }
       });
@@ -951,6 +971,7 @@
       return ok;
     }
     Object.keys(rules).forEach(function (n) {
+      if (!form.elements[n]) return;
       form.elements[n].addEventListener("blur", function () {
         var field = form.querySelector('[data-field="' + n + '"]');
         if (field.classList.contains("has-error") || this.value) { var r = rules[n](this.value); setError(n, r === true ? "" : r); }
@@ -1014,7 +1035,8 @@
         suggested_package: brief.recommendedTier
       }).then(function (res) {
         btn.disabled = false; btn.textContent = "Send inquiry";
-        if (res.ok) { form.reset(); form._startedAt = Date.now(); renderConfirmation(d, brief, true); return; }
+        if (res.ok) { form.reset(); form._startedAt = Date.now(); loadCaptcha(); renderConfirmation(d, brief, true); return; }
+        if (res.newCaptcha) loadCaptcha();
         if (res.status === 400 || res.status === 429) {
           var map = { store: "website", monthly_ad_budget: "budget" };
           Object.keys(res.fields || {}).forEach(function (k) { setError(map[k] || k, res.fields[k]); });

@@ -13,13 +13,17 @@
  *   5. Time on form: humans take more than a few seconds
  *   6. Field validation (required fields, lengths, email and link format)
  *   7. Spam content rules (too many links, spam words, gibberish)
- *   8. Cloudflare Turnstile verification (when TURNSTILE_SECRET is set)
+ *   8. Human check: the self-hosted CAPTCHA on the inquiry form, or
+ *      Cloudflare Turnstile on every form once TURNSTILE_SECRET is set
  *
  * Settings (Vercel > Project > Settings > Environment Variables):
  *   FORM_INBOX        where leads are emailed (default: wedoecom0@gmail.com)
  *   TURNSTILE_SECRET  Cloudflare Turnstile secret key (turns the human check on)
  *   ALLOWED_ORIGINS   extra allowed origins, comma separated (optional)
+ *   CAPTCHA_SECRET    signs the self-hosted CAPTCHA (required)
  */
+const captcha = require("./_captcha");
+const log = (outcome, kind) => console.log("[lead] " + outcome + " (" + (kind || "?") + ")");
 
 const INBOX = process.env.FORM_INBOX || "wedoecom0@gmail.com";
 const SITE = "https://wedo-ecom.vercel.app";
@@ -129,7 +133,7 @@ async function sendEmail(subject, fields) {
     body: JSON.stringify(body)
   });
   const j = await r.json().catch(() => ({}));
-  return String(j.success) === "true";
+  return { ok: String(j.success) === "true", why: "HTTP " + r.status + " " + String(j.message || "").slice(0, 160) };
 }
 
 /* ---------- Handler ---------- */
@@ -147,7 +151,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== "POST") return reply(res, 405, { error: "Method not allowed." });
 
   const origin = req.headers.origin || "";
-  if (!ALLOWED.has(origin)) return reply(res, 403, { error: "Forbidden." });
+  if (!ALLOWED.has(origin)) { log("blocked: origin " + origin); return reply(res, 403, { error: "Forbidden." }); }
   if (!String(req.headers["content-type"] || "").includes("application/json")) return reply(res, 415, { error: "Send JSON." });
   if (Number(req.headers["content-length"] || 0) > MAX_BODY_BYTES) return reply(res, 413, { error: "Too large." });
 
@@ -157,6 +161,7 @@ module.exports = async function handler(req, res) {
 
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
   if (limited("ip:" + ip, 5, 10 * 60 * 1000) || limited("ipday:" + ip, 20, 24 * 3600 * 1000)) {
+    log("blocked: rate limit ip", data.kind);
     return reply(res, 429, { error: "Too many messages from your connection. Please wait a few minutes and try again." });
   }
 
@@ -165,28 +170,44 @@ module.exports = async function handler(req, res) {
   const input = data.fields && typeof data.fields === "object" ? data.fields : {};
 
   // Hidden bot traps: drop quietly, never email.
-  if (typeof data.hp === "string" && data.hp.length) return reply(res, 200, SILENT_OK);
+  if (typeof data.hp === "string" && data.hp.length) { log("dropped: honeypot", kind); return reply(res, 200, SILENT_OK); }
   const elapsed = Number(data.elapsed);
-  if (!Number.isFinite(elapsed) || elapsed < MIN_FILL_MS) return reply(res, 200, SILENT_OK);
+  if (!Number.isFinite(elapsed) || elapsed < MIN_FILL_MS) { log("dropped: too fast", kind); return reply(res, 200, SILENT_OK); }
 
   const { clean, errors } = validate(kind, input);
-  if (Object.keys(errors).length) return reply(res, 400, { error: "Please check the highlighted fields.", fields: errors });
+  if (Object.keys(errors).length) { log("rejected: invalid fields", kind); return reply(res, 400, { error: "Please check the highlighted fields.", fields: errors }); }
+
+  // The inquiry form needs the CAPTCHA (unless Cloudflare Turnstile is on).
+  if (kind === "inquiry" && !process.env.TURNSTILE_SECRET) {
+    let why;
+    try { why = captcha.check(data.captchaToken, String(data.captchaAnswer || "")); } catch (e) { why = "unavailable"; }
+    if (why) {
+      log("rejected: captcha " + why, kind);
+      const msg = why === "expired" ? "The check expired. Please type the new numbers." : "Those numbers didn't match. Please try the new ones.";
+      return reply(res, 400, { error: msg, fields: { captcha: msg }, newCaptcha: true });
+    }
+  }
 
   if (limited("email:" + clean.email.toLowerCase(), 3, 60 * 60 * 1000)) {
+    log("blocked: rate limit email", kind);
     return reply(res, 429, { error: "We already have your message. We'll reply soon, no need to send it again." });
   }
 
-  if (looksSpammy(clean)) return reply(res, 200, SILENT_OK);
+  const spam = looksSpammy(clean);
+  if (spam) { log("dropped: spam (" + spam + ")", kind); return reply(res, 200, SILENT_OK); }
 
   if (!(await turnstileOk(data.token, ip))) {
+    log("rejected: turnstile", kind);
     return reply(res, 400, { error: "We couldn't confirm you're human. Please try again.", retryCheck: true });
   }
 
   try {
     const sent = await sendEmail(SCHEMAS[kind].subject(clean), clean);
-    if (!sent) return reply(res, 502, { error: "Our inbox didn't accept the message." });
+    if (!sent.ok) { log("error: email not accepted: " + sent.why, kind); return reply(res, 502, { error: "Our inbox didn't accept the message." }); }
+    log("sent", kind);
     return reply(res, 200, { ok: true });
   } catch (e) {
+    log("error: email failed: " + e.message, kind);
     return reply(res, 502, { error: "Our inbox didn't accept the message." });
   }
 };

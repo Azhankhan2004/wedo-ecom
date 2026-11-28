@@ -86,6 +86,15 @@
               <label for="f-goals">What would success look like in 3 months? <span class="opt">(optional)</span></label>
               <textarea id="f-goals" name="goals" placeholder="For example: double monthly sales, launch a new store, lower cost per purchase"></textarea>
             </div>
+            <div class="field full captcha" data-field="captcha">
+              <label for="f-captcha">Security check: type the 5 numbers you see</label>
+              <div class="captcha-row">
+                <img class="captcha-img" alt="Security check picture with 5 numbers" width="230" height="76">
+                <button class="captcha-refresh" type="button" aria-label="Show new numbers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+                <input id="f-captcha" name="captcha" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="Type here" required>
+              </div>
+              <span class="field-error" aria-live="polite"></span>
+            </div>
             <label class="hp" aria-hidden="true">Leave this empty <input name="company_site" tabindex="-1" autocomplete="off"></label>
           </div>
           <div class="form-foot">
