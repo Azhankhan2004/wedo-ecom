@@ -701,6 +701,154 @@
   var ratioClass = { "9:16": "r-916", "3:4": "r-34", "4:5": "r-45", "1:1": "r-11", "16:9": "r-169", "4:3": "r-43" };
   var ratioSize = { "9:16": [360, 640], "3:4": [420, 560], "4:5": [400, 500], "1:1": [400, 400], "16:9": [640, 360], "4:3": [480, 360] };
 
+  /* ---------- Hero stage panels: Build, Advertise, Create ----------
+     Each returns { enter(resume), leave() }. Enter starts that panel's little story;
+     leave stops timers and video so nothing runs off-screen. */
+  function stagePanels(stage, reduce) {
+    var out = [null, null, null];
+    function later(list, fn, ms) { list.push(setTimeout(fn, ms)); }
+    function clear(list) { while (list.length) clearTimeout(list.pop()); }
+
+    /* Build: wireframe turns into a live product page, a style is picked, it goes in the bag */
+    var sb = $("#panel-build .sb");
+    if (sb) (function () {
+      var t = [], auto = true, count = 0, cur = 0;
+      var data = [
+        { slug: "classic-tank", title: "Classic Tank", price: "$189", desc: "Roman dial, black leather strap, everyday size." },
+        { slug: "prx-steel", title: "PRX Steel", price: "$245", desc: "Integrated steel bracelet with a green or black dial." },
+        { slug: "rect-leather", title: "Rect Leather", price: "$210", desc: "Slim rectangle case on a textured brown strap." }
+      ];
+      var imgs = $$(".sb-media img", sb), vars = $$(".sb-var", sb), bag = $(".sb-bag", sb), fly = $(".sb-fly", sb), add = $(".sb-add", sb);
+      function pick(k) {
+        if (k === cur) return;
+        cur = k;
+        imgs.forEach(function (im, j) { im.classList.toggle("is-on", j === k); });
+        vars.forEach(function (v, j) { v.classList.toggle("is-on", j === k); v.setAttribute("aria-pressed", j === k); });
+        sb.classList.add("is-swapping");
+        setTimeout(function () {
+          $("[data-sb-title]", sb).textContent = data[k].title;
+          $("[data-sb-price]", sb).textContent = data[k].price;
+          $("[data-sb-desc]", sb).textContent = data[k].desc;
+          $("[data-sb-slug]", sb).textContent = data[k].slug;
+          sb.classList.remove("is-swapping");
+        }, 260);
+        sb.classList.remove("is-added");
+      }
+      function addToCart() {
+        count++;
+        var c = $(".sb-count", sb);
+        sb.classList.add("is-added");
+        if (!reduce && fly.animate) {
+          var page = $(".sb-page", sb).getBoundingClientRect(), a = add.getBoundingClientRect(), b = bag.getBoundingClientRect();
+          var x0 = a.left + a.width / 2 - page.left - 5, y0 = a.top + a.height / 2 - page.top - 5;
+          var x1 = b.left + b.width / 2 - page.left - 5, y1 = b.top + b.height / 2 - page.top - 5;
+          fly.animate([
+            { opacity: 0, transform: "translate(" + x0 + "px," + y0 + "px) scale(.6)" },
+            { opacity: 1, transform: "translate(" + (x0 + (x1 - x0) * .45) + "px," + (Math.min(y0, y1) - 60) + "px) scale(1.15)", offset: .45 },
+            { opacity: .9, transform: "translate(" + x1 + "px," + y1 + "px) scale(.5)" }
+          ], { duration: 850, easing: "cubic-bezier(.5,0,.3,1)" }).onfinish = function () {
+            c.textContent = count; sb.classList.add("has-items");
+            bag.classList.remove("is-bump"); void bag.offsetWidth; bag.classList.add("is-bump");
+          };
+        } else { c.textContent = count; sb.classList.add("has-items"); }
+        setTimeout(function () { sb.classList.remove("is-added"); }, 2200);
+      }
+      vars.forEach(function (v) { v.addEventListener("click", function () { auto = false; clear(t); pick(+v.getAttribute("data-v")); }); });
+      add.addEventListener("click", function () { auto = false; clear(t); addToCart(); });
+      out[0] = {
+        enter: function (resume) {
+          clear(t);
+          if (resume) return;
+          if (auto) { pick(0); count = 0; sb.classList.remove("has-items", "is-added"); }
+          sb.classList.remove("is-run"); void sb.offsetWidth; sb.classList.add("is-run");
+          if (!auto) return;
+          later(t, function () { pick(1); }, 2600);
+          later(t, function () { pick(0); }, 4000);
+          later(t, addToCart, 4900);
+        },
+        leave: function () { clear(t); }
+      };
+    })();
+
+    /* Advertise: three creatives take turns in the feed, the test picks a winner, budget moves to it */
+    var sa = $("#panel-ads .sa");
+    if (sa) (function () {
+      var t = [], imgs = $$(".sa-media img", sa), rows = $$(".sa-v", sa);
+      function showAd(k) {
+        imgs.forEach(function (im, j) { im.classList.toggle("is-on", j === k); });
+        rows.forEach(function (r, j) { r.classList.toggle("is-showing", j === k); });
+      }
+      function reset() {
+        sa.classList.remove("is-testing", "is-decided", "is-liked");
+        rows.forEach(function (r) { r.classList.remove("is-win", "is-off"); $(".sa-tag", r).textContent = "Testing"; });
+        showAd(0);
+      }
+      function decide() {
+        sa.classList.add("is-decided");
+        rows.forEach(function (r, j) {
+          r.classList.toggle("is-win", j === 1); r.classList.toggle("is-off", j !== 1);
+          $(".sa-tag", r).textContent = j === 1 ? "Winner, scaling" : "Paused";
+        });
+        showAd(1);
+        later(t, function () { sa.classList.add("is-liked"); }, 700);
+      }
+      rows.forEach(function (r, j) {
+        r.addEventListener("click", function () { clear(t); showAd(j); sa.classList.remove("is-liked"); void sa.offsetWidth; if (j === 1 && sa.classList.contains("is-decided")) sa.classList.add("is-liked"); });
+      });
+      out[1] = {
+        enter: function (resume) {
+          if (resume) return;
+          clear(t); reset();
+          if (reduce) { sa.classList.add("is-testing"); decide(); return; }
+          later(t, function () { sa.classList.add("is-testing"); }, 150);
+          later(t, function () { showAd(1); }, 1300);
+          later(t, function () { showAd(2); }, 2500);
+          later(t, decide, 3800);
+        },
+        leave: function () { clear(t); }
+      };
+    })();
+
+    /* Create: the real video plays, and the storyboard and timeline follow it */
+    var sc = $("#panel-create .sc");
+    if (sc) (function () {
+      var v = $(".sc-video", sc), beats = $$(".sc-beats li", sc), segs = $$(".sc-seg", sc);
+      var head = $(".sc-playhead", sc), bar = $(".sc-progress i", sc), raf = 0, active = false;
+      function load() { if (!v.getAttribute("src")) v.setAttribute("src", v.getAttribute("data-src")); }
+      function play() { load(); var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      function paint() {
+        var d = v.duration || 15.1, now = v.currentTime || 0, f = Math.min(1, now / d);
+        head.style.left = (f * 100) + "%";
+        bar.style.width = (f * 100) + "%";
+        beats.forEach(function (li, j) {
+          var a = +li.getAttribute("data-from"), b = +li.getAttribute("data-to");
+          var isNow = now >= a && now < b, isDone = now >= b;
+          li.classList.toggle("is-now", isNow); li.classList.toggle("is-done", isDone);
+          segs[j].classList.toggle("is-now", isNow); segs[j].classList.toggle("is-done", isDone);
+        });
+      }
+      function loop() { paint(); if (active) raf = requestAnimationFrame(loop); }
+      beats.forEach(function (li) {
+        li.addEventListener("click", function () {
+          load();
+          var go = function () { v.currentTime = +li.getAttribute("data-from") + .05; play(); paint(); };
+          if (v.readyState >= 1) go(); else v.addEventListener("loadedmetadata", go, { once: true });
+        });
+      });
+      v.addEventListener("timeupdate", function () { if (!active) paint(); });
+      out[2] = {
+        enter: function (resume) {
+          active = true;
+          if (!resume) { if (v.readyState >= 1) v.currentTime = 0; }
+          if (!reduce) play(); else load();
+          cancelAnimationFrame(raf); loop();
+        },
+        leave: function () { active = false; cancelAnimationFrame(raf); v.pause(); }
+      };
+    })();
+    return out;
+  }
+
   /* ---------- Hero stage (home) ---------- */
   function initStage() {
     var stage = $(".stage");
@@ -708,11 +856,13 @@
     var tabs = $$(".stage-tab", stage), panels = $$(".stage-panel", stage);
     var lines = $$(".hero h1 .line"), caption = $(".stage-caption", stage);
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var CYCLE = 5200, idx = 0, timer = null, paused = false;
-    stage.style.setProperty("--cycle", CYCLE + "ms");
+    var DURATION = [6500, 7000, 9000], idx = -1, timer = null, paused = false;
+    var ctrl = stagePanels(stage, reduce);
 
     function show(i) {
+      var prev = idx;
       idx = i;
+      stage.style.setProperty("--cycle", DURATION[i] + "ms");
       tabs.forEach(function (t, k) {
         t.setAttribute("aria-selected", k === i);
         t.tabIndex = k === i ? 0 : -1;
@@ -722,15 +872,15 @@
         p.classList.toggle("is-active", k === i);
         p.hidden = false;
         p.setAttribute("aria-hidden", k !== i);
-        $$(".ugc-progress i, .mock-chart .line", p).forEach(function (el) { el.style.animation = "none"; void el.getBoundingClientRect(); el.style.animation = ""; });
       });
+      if (prev !== i) { if (ctrl[prev]) ctrl[prev].leave(); if (ctrl[i]) ctrl[i].enter(); }
       lines.forEach(function (l, k) { l.classList.toggle("is-dim", k !== i); });
       if (caption) caption.textContent = tabs[i].getAttribute("data-caption") || "";
     }
     function schedule() {
       clearTimeout(timer);
       if (reduce || paused) return;
-      timer = setTimeout(function () { show((idx + 1) % tabs.length); schedule(); }, CYCLE);
+      timer = setTimeout(function () { show((idx + 1) % tabs.length); schedule(); }, DURATION[idx]);
     }
     tabs.forEach(function (t, k) {
       t.addEventListener("click", function () { paused = true; stage.classList.add("is-paused"); show(k); clearTimeout(timer); });
@@ -742,9 +892,16 @@
         tabs[n].focus(); tabs[n].click();
       });
     });
+    // once a visitor plays with a panel, stop switching tabs on them
+    $(".stage-screen", stage).addEventListener("click", function (e) {
+      if (e.target.closest("button, li")) { paused = true; stage.classList.add("is-paused"); clearTimeout(timer); }
+    });
     stage.addEventListener("mouseenter", function () { if (!paused) { clearTimeout(timer); stage.classList.add("is-paused"); } });
     stage.addEventListener("mouseleave", function () { if (!paused) { stage.classList.remove("is-paused"); schedule(); } });
-    document.addEventListener("visibilitychange", function () { if (document.hidden) clearTimeout(timer); else schedule(); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { clearTimeout(timer); if (ctrl[idx]) ctrl[idx].leave(); }
+      else { if (ctrl[idx]) ctrl[idx].enter(true); schedule(); }
+    });
 
     lines.forEach(function (l, k) { l.addEventListener("mouseenter", function () { if (!paused) { show(k); schedule(); } }); });
 
