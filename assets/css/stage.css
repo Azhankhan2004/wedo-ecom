@@ -271,3 +271,16 @@
   .stage-ring { background: linear-gradient(rgba(229, 221, 219, .35), rgba(229, 221, 219, .35)); }
   .stage-halo::before { background: rgba(166, 92, 111, .35); }
 }
+
+/* Very narrow phones: the storyboard keeps only the steps */
+@media (max-width: 380px) {
+  .sc-head { display: none; }
+  .sc-beats li { padding: .3rem .4rem; }
+  .sc-beats span { font-size: 9.5px; }
+  .sc-beats b { font-size: 10px; }
+}
+/* Older iPhones (iOS 15 and below) without container units: size the phones from the panel instead */
+@supports not (height: 1cqh) {
+  .sa-phone { height: 100%; width: auto; aspect-ratio: 9 / 17.6; }
+  .sc-phone { height: calc(100% - 14px); width: auto; aspect-ratio: 9 / 16; }
+}

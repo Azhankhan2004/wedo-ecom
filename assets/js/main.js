@@ -1088,14 +1088,21 @@
     function layout() {
       var cs = getComputedStyle(grid), row = parseFloat(cs.gridAutoRows) || 4;
       var gap = parseFloat(cs.columnGap) || 16;
+      var cols = Math.max(1, cs.gridTemplateColumns.split(" ").filter(Boolean).length);
+      var heights = []; for (var c = 0; c < cols; c++) heights.push(0);
+      // each piece goes into the shortest column, so columns end level (true masonry)
       $$(".g-item", grid).forEach(function (t) {
-        t.style.gridRowEnd = "span " + Math.ceil((t.offsetHeight + gap * 1.15) / row);
+        var span = Math.ceil((t.offsetHeight + gap * 1.15) / row), k = 0;
+        for (var j = 1; j < cols; j++) if (heights[j] < heights[k] - 1) k = j;
+        t.style.gridColumn = String(k + 1);
+        t.style.gridRow = (heights[k] + 1) + " / span " + span;
+        heights[k] += span;
       });
     }
     layout();
     if (!grid._gRO && "ResizeObserver" in window) {
       var w = 0;
-      grid._gRO = new ResizeObserver(function () { if (grid.clientWidth !== w) { w = grid.clientWidth; layout(); } });
+      grid._gRO = new ResizeObserver(function () { if (grid.clientWidth !== w) { w = grid.clientWidth; $$(".g-item", grid).forEach(function (t) { t.style.gridColumn = ""; t.style.gridRow = ""; }); layout(); } });
       grid._gRO.observe(grid);
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
