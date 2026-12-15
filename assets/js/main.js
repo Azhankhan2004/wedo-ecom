@@ -101,8 +101,17 @@
     return (hp && hp.value) || (Date.now() - (form._startedAt || 0) < 3000);
   }
   // Resolves { ok, status, error, fields }.
+  // Meta event each form counts as (the server fires the same one).
+  var LEAD_EVENT = {
+    inquiry: ["Lead", { content_name: "Project inquiry", content_category: "lead_form" }],
+    booking: ["Lead", { content_name: "Strategy call request", content_category: "booking" }],
+    message: ["Contact", { content_name: "Email message", content_category: "contact_form" }]
+  };
   function submitLead(kind, form, guard, fields) {
+    var tr = W.track || null, eid = tr && tr.newId ? tr.newId() : "";
+    var tm = tr && tr.meta ? tr.meta() : {};
     var payload = {
+      eid: eid, consent: tm.consent === true, page: tm.page || "", fbp: tm.fbp || "", fbc: tm.fbc || "",
       kind: kind,
       fields: fields,
       hp: form.elements.company_site ? form.elements.company_site.value : "",
@@ -120,6 +129,8 @@
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (guard && !r.ok) guard.reset();
+        // Only a submission the server accepted as genuine is counted.
+        if (r.ok && j.ok === true && j.tracked && tr && LEAD_EVENT[kind]) tr(LEAD_EVENT[kind][0], LEAD_EVENT[kind][1], eid);
         return { ok: r.ok && j.ok === true, status: r.status, error: j.error, fields: j.fields, newCaptcha: j.newCaptcha };
       });
     }).catch(function () { return { ok: false, status: 0 }; });
@@ -609,7 +620,7 @@
         "</div>" +
         '<div class="footer-base"><span>© ' + new Date().getFullYear() + " WeDo Ecom. All rights reserved. Designed &amp; Developed by " +
           '<a class="credit-link" href="https://www.linkedin.com/in/azhankhan0/" target="_blank" rel="noopener" aria-label="Azhan Khan on LinkedIn (opens in a new tab)">Azhan Khan</a>.</span>' +
-          "<span>Built for ecommerce brands that want to grow.</span></div>" +
+          '<span><a href="privacy.html">Privacy</a> <button type="button" class="link-btn" data-cookie-settings hidden>Cookie settings</button></span></div>' +
       "</div>";
   }
 
@@ -1446,6 +1457,9 @@
   /* ---------- Run ---------- */
   renderHeader();
   renderFooter();
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("[data-cookie-settings]") && W.track && W.track.openSettings) W.track.openSettings();
+  });
   renderFloatingWhatsApp();
   initStage();
   renderPackages();

@@ -9,6 +9,9 @@ WEDO.config = {
   tagline: "Ecommerce growth agency",
   email: "wedoecom0@gmail.com",
 
+  // Meta Pixel: set META_PIXEL_ID in Vercel (preferred). This is only a fallback.
+  metaPixelId: "",
+
   // Forms are checked for bots on the server (api/lead.js) and only real
   // submissions are emailed. The inbox address lives on the server, not here.
   leadEndpoint: "/api/lead",

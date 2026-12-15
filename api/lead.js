@@ -25,8 +25,22 @@
  *   TURNSTILE_SECRET  Cloudflare Turnstile secret key (turns the human check on)
  *   ALLOWED_ORIGINS   extra allowed origins, comma separated (optional)
  *   CAPTCHA_SECRET    signs the self-hosted CAPTCHA (required)
+ *   META_PIXEL_ID, META_CAPI_TOKEN  turn on the Meta Conversions API (see api/_meta.js)
+ *
+ * Meta tracking: only a submission that passed every check and was emailed
+ * is reported to Meta (as Lead or Contact), and only if the visitor allowed
+ * tracking. The reply then carries "tracked: true" so the browser Pixel
+ * fires the matching event with the same event ID (Meta keeps one).
  */
+
+// Which Meta event each form counts as.
+const META_EVENT = {
+  inquiry: { name: "Lead", custom: { content_name: "Project inquiry", content_category: "lead_form" } },
+  booking: { name: "Lead", custom: { content_name: "Strategy call request", content_category: "booking" } },
+  message: { name: "Contact", custom: { content_name: "Email message", content_category: "contact_form" } }
+};
 const captcha = require("./_captcha");
+const meta = require("./_meta");
 const log = (outcome, kind) => console.log("[lead] " + outcome + " (" + (kind || "?") + ")");
 
 const INBOX = process.env.FORM_INBOX || "wedoecom0@gmail.com";
@@ -280,7 +294,17 @@ module.exports = async function handler(req, res) {
     const sent = await sendEmail(SCHEMAS[kind].subject(clean), clean);
     if (!sent.ok) { log("error: email not accepted: " + sent.why, kind); return reply(res, 502, { error: "Our inbox didn't accept the message." }); }
     log("sent", kind);
-    return reply(res, 200, { ok: true });
+    // Genuine lead: report it to Meta (server copy) if the visitor allowed tracking.
+    const ev = META_EVENT[kind];
+    const consent = data.consent === true;
+    if (ev && consent && meta.enabled()) {
+      const t = await meta.sendEvent(req, {
+        name: ev.name, id: data.eid, custom: ev.custom,
+        sourceUrl: data.page, fbp: data.fbp, fbc: data.fbc
+      }, { email: clean.email, name: clean.name });
+      log("meta " + ev.name + ": " + (t.ok ? "sent" : t.why), kind);
+    }
+    return reply(res, 200, { ok: true, tracked: Boolean(ev && consent) });
   } catch (e) {
     log("error: email failed: " + e.message, kind);
     return reply(res, 502, { error: "Our inbox didn't accept the message." });
