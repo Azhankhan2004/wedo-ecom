@@ -217,3 +217,57 @@
   .sc-chip, .stage-panel.is-active .sa-line i { animation: none; }
   .sa-line i:first-child { opacity: 1; left: 50%; }
 }
+
+/* ---------------------------------------------- flowing light on the frames
+   The same travelling light as the gallery, always running here because this is the hero.
+   Outer frame: a bright line circles the edge and spills a soft glow outward.
+   Inner frames (product photo, phones): a quieter line, each on its own rhythm. */
+.stage-screen { overflow: visible; }
+.stage-screen > .stage-panel { border-radius: inherit; }
+.stage-ring, .stage-halo, .lit::after {
+  content: ""; position: absolute; pointer-events: none; border-radius: inherit;
+  animation: g-orbit 7s linear infinite;
+}
+.stage-ring {
+  inset: -1px; z-index: 6; padding: 2px;
+  background:
+    conic-gradient(from var(--g-ang), transparent 0deg 200deg, rgba(166, 92, 111, 0) 215deg, var(--st-glow) 290deg, #F4EEEB 345deg, transparent 360deg),
+    conic-gradient(from calc(var(--g-ang) + 180deg), transparent 0deg 280deg, rgba(166, 92, 111, .55) 345deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+/* the frame's fill moves to a layer, so the glow can sit behind it and only show outside */
+.stage-screen { background: none; border-color: transparent; }
+.stage-screen::before {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; pointer-events: none;
+  border: 1px solid var(--line); background: linear-gradient(160deg, var(--grey-900), var(--grey-950));
+}
+.stage-halo { inset: 4px; z-index: -2; animation: none; }
+.stage-halo::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; filter: blur(18px); opacity: .85;
+  background:
+    conic-gradient(from var(--g-ang), transparent 0deg 210deg, var(--st-glow) 295deg, #F4EEEB 345deg, transparent 360deg),
+    conic-gradient(from calc(var(--g-ang) + 180deg), transparent 0deg 270deg, rgba(166, 92, 111, .5) 345deg, transparent 360deg);
+  animation: g-orbit 7s linear infinite;
+  transition: opacity .8s;
+}
+.stage:hover .stage-halo::before { opacity: 1; }
+
+.lit { position: relative; }
+.lit::after {
+  inset: 0; z-index: 4; padding: 1.5px;
+  background:
+    conic-gradient(from var(--g-ang), transparent 0deg 230deg, rgba(166, 92, 111, 0) 240deg, rgba(166, 92, 111, .9) 300deg, rgba(244, 238, 235, .95) 348deg, transparent 360deg),
+    linear-gradient(rgba(229, 221, 219, .08), rgba(229, 221, 219, .08));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation-duration: 5.5s; animation-play-state: paused;
+}
+.stage-panel.is-active .lit::after { animation-play-state: running; }
+.sa-phone.lit::after { inset: -1px; animation-duration: 6.5s; animation-delay: -2s; }
+.sc-phone.lit::after { inset: -7px; border-radius: 29px; animation-duration: 6s; animation-delay: -4s; }
+.sb-media.lit::after { animation-delay: -1s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-ring, .stage-halo::before, .lit::after { animation: none; }
+  .stage-ring { background: linear-gradient(rgba(229, 221, 219, .35), rgba(229, 221, 219, .35)); }
+  .stage-halo::before { background: rgba(166, 92, 111, .35); }
+}
