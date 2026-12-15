@@ -130,12 +130,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav-links a[aria-current="page"]::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--accent); border-radius: 2px;
 }
-.scroll-progress {
-  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
-  background: linear-gradient(90deg, var(--accent-dim), var(--accent));
-  transform-origin: left center; transform: scaleX(var(--scroll, 0));
-  pointer-events: none; opacity: .85;
-}
 .nav-toggle { display: none; background: none; border: 1px solid var(--line); border-radius: var(--r-pill); width: 44px; height: 44px; cursor: pointer; }
 .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after {
   display: block; width: 18px; height: 2px; background: var(--text); margin: auto; position: relative; transition: transform .3s var(--ease), background .2s;

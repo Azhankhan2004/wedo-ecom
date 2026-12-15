@@ -553,8 +553,7 @@
           (cfg.portalLogin ? '<a class="nav-login" href="' + esc(cfg.portalLogin) + '">Client login</a>' : "") +
           '<a class="btn btn--primary btn--sm" data-link="booking">Book a free strategy call</a>' +
         "</nav>" +
-      "</div>" +
-      '<div class="scroll-progress" aria-hidden="true"></div>';
+      "</div>";
 
     var toggle = $(".nav-toggle", slot);
     toggle.addEventListener("click", function () {
@@ -574,9 +573,6 @@
     });
     var onScroll = function () {
       slot.classList.toggle("is-scrolled", window.scrollY > 10);
-      var max = document.documentElement.scrollHeight - window.innerHeight;
-      var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      slot.style.setProperty("--scroll", ratio.toFixed(4));
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();

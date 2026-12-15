@@ -133,8 +133,6 @@ a:hover > .fx-roll > span + span, a:focus-visible > .fx-roll > span + span { tra
 .fx-cursor-ring.is-down { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
 .fx-cursor.is-hidden, .fx-cursor-ring.is-hidden { opacity: 0; }
 
-/* ---------- Scroll progress (light line under the header) ---------- */
-.scroll-progress { box-shadow: 0 0 12px rgba(210, 199, 198, .6); }
 
 /* ---------- Reduced motion: keep it calm ---------- */
 @media (prefers-reduced-motion: reduce) {
