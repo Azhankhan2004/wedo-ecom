@@ -13,6 +13,9 @@
  *   5. Time on form: humans take more than a few seconds
  *   6. Field validation (required fields, lengths, email and link format)
  *   7. Spam content rules (too many links, spam words, gibberish)
+ *   4b. Vercel BotID: the browser proves it is a real visitor (assets/js/vendor/botid.js)
+ *       and checkBotId() verifies it here. If the BotID service itself is down
+ *       we carry on with the other checks rather than lose a real lead.
  *   8. Human check: the self-hosted CAPTCHA on the inquiry form, or
  *      Cloudflare Turnstile on every form once TURNSTILE_SECRET is set
  *
@@ -41,6 +44,7 @@ const META_EVENT = {
 };
 const captcha = require("./_captcha");
 const meta = require("./_meta");
+const { checkBotId } = require("botid/server");
 const log = (outcome, kind) => console.log("[lead] " + outcome + " (" + (kind || "?") + ")");
 
 const INBOX = process.env.FORM_INBOX || "wedoecom0@gmail.com";
@@ -256,6 +260,17 @@ module.exports = async function handler(req, res) {
 
   const kind = data.kind;
   if (!SCHEMAS[kind]) return reply(res, 400, { error: "Bad request." });
+
+  // Vercel BotID (only on Vercel; local runs skip it)
+  if (process.env.VERCEL) {
+    let v = null;
+    try { v = await checkBotId({ advancedOptions: { headers: req.headers } }); }
+    catch (e) { log("botid unavailable: " + e.message, kind); }
+    if (v && v.isBot) {
+      log("blocked: botid" + (v.isVerifiedBot ? " (verified bot " + (v.verifiedBotName || "?") + ")" : ""), kind);
+      return reply(res, 403, { error: "We couldn't confirm you're a real visitor. Please refresh the page and try again, or message us on WhatsApp." });
+    }
+  }
   const input = data.fields && typeof data.fields === "object" ? data.fields : {};
 
   // Hidden bot traps: drop quietly, never email.

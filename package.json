@@ -6,6 +6,7 @@
     "node": "24.x"
   },
   "dependencies": {
+    "botid": "^1.5.15",
     "nodemailer": "^7.0.0"
   }
 }
