@@ -24,6 +24,29 @@
       mobile: { position: "br", xOffset: 14, yOffset: lift ? 78 : 14 }
     }
   };
+  // Never open by itself: the welcome popup stays closed until the visitor taps the button.
+  // A visitor who is already chatting keeps their window as it was.
+  var keepClosed = function () {
+    try {
+      var engaged = Tawk_API.isVisitorEngaged && Tawk_API.isVisitorEngaged();
+      if (!engaged && Tawk_API.isChatMaximized && Tawk_API.isChatMaximized()) Tawk_API.minimize();
+    } catch (e) {}
+  };
+  var userOpened = false;
+  Tawk_API.onLoad = function () {
+    keepClosed();
+    // the greeting can arrive a moment after load and pop the window open
+    [600, 1500, 3000].forEach(function (ms) { setTimeout(function () { if (!userOpened) keepClosed(); }, ms); });
+  };
+  // A tap on the chat button lands inside tawk.to's frame, which takes focus away from the page:
+  // that is a visitor opening the chat, so we leave it open.
+  window.addEventListener("blur", function () {
+    setTimeout(function () {
+      var a = document.activeElement;
+      if (a && a.tagName === "IFRAME" && /tawk/i.test((a.src || "") + (a.title || "") + (a.id || ""))) userOpened = true;
+      else if (a && a.tagName === "IFRAME") userOpened = true;
+    }, 0);
+  });
   Tawk_API.onChatStarted = function () {
     if (window.WEDO && WEDO.track) WEDO.track("Contact", { content_name: "Live chat", content_category: "chat" });
   };
