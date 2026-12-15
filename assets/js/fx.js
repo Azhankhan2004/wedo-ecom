@@ -224,7 +224,7 @@
   /* ---------- Card glow follows the cursor ---------- */
   function glow() {
     if (!finePointer || reduce) return;
-    var sel = ".pillar, .tier, .case-row, .why-item, .channel, .g-item, .service-visual, .form-card, .cta-band, .mv-grid > div, .trust-stat";
+    var sel = ".pillar, .tier, .case-row, .why-item, .channel, .service-visual, .form-card, .cta-band, .mv-grid > div, .trust-stat";
     var mark = function () { $$(sel).forEach(function (el) { el.classList.add("fx-glow"); }); };
     mark();
     // re-mark after dynamic sections render (filters, gallery)

@@ -113,8 +113,8 @@ a:hover > .fx-roll > span + span, a:focus-visible > .fx-roll > span + span { tra
 }
 .fx-glow:hover::before { opacity: 1; }
 .fx-glow > * { position: relative; z-index: 1; }
-.case-row.fx-glow > *, .g-item.fx-glow > * { position: relative; }
-.tier, .channel, .case-row, .g-item, .why-item { transition: transform .45s cubic-bezier(.2, .7, .2, 1), border-color .3s; }
+.case-row.fx-glow > * { position: relative; }
+.tier, .channel, .case-row, .why-item { transition: transform .45s cubic-bezier(.2, .7, .2, 1), border-color .3s; }
 .tier:hover, .channel:hover { transform: translateY(-4px); }
 .pillar .verb { display: inline-block; transition: transform .5s cubic-bezier(.2, 1.4, .4, 1), letter-spacing .5s; }
 .pillar:hover .verb { transform: translateX(6px) skewX(-6deg); }

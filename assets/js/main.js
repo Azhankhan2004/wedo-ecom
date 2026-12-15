@@ -629,7 +629,7 @@
 
   /* ---------- Scroll Reveal ---------- */
   function initReveal() {
-    var targets = $$("main .section, .pillars .pillar, .bento-card, .process-strip li, .step, .tier, .case-row, .g-item, .why-item, .mv-grid > div, .cta-band");
+    var targets = $$("main .section, .pillars .pillar, .bento-card, .process-strip li, .step, .tier, .case-row, .why-item, .mv-grid > div, .cta-band");
     if (!targets.length) return;
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce || !("IntersectionObserver" in window)) {
@@ -702,8 +702,8 @@
     return '<svg viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + bg + art + "</svg>";
   }
 
-  var ratioClass = { "9:16": "r-916", "4:5": "r-45", "1:1": "r-11", "16:9": "r-169", "4:3": "r-43" };
-  var ratioSize = { "9:16": [360, 640], "4:5": [400, 500], "1:1": [400, 400], "16:9": [640, 360], "4:3": [480, 360] };
+  var ratioClass = { "9:16": "r-916", "3:4": "r-34", "4:5": "r-45", "1:1": "r-11", "16:9": "r-169", "4:3": "r-43" };
+  var ratioSize = { "9:16": [360, 640], "3:4": [420, 560], "4:5": [400, 500], "1:1": [400, 400], "16:9": [640, 360], "4:3": [480, 360] };
 
   /* ---------- Hero stage (home) ---------- */
   function initStage() {
@@ -912,6 +912,94 @@
     wireLinks(root);
   }
 
+  /* ---------- Gallery motion: entrance, hover light, video previews ----------
+     Mouse: the tile under the cursor (or keyboard focus) lights up and its video plays muted.
+     Touch: the tile crossing the middle of the screen lights up instead.
+     Reduced motion: no entrance, no autoplay, a still outline on hover/focus. */
+  var gReduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var gFine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  function galleryMotion(grid) {
+    var tiles = $$(".g-item", grid);
+    // masonry: each tile spans as many 4px rows as its height needs, so order reads left to right
+    function layout() {
+      var cs = getComputedStyle(grid), row = parseFloat(cs.gridAutoRows) || 4;
+      var gap = parseFloat(cs.columnGap) || 16;
+      $$(".g-item", grid).forEach(function (t) {
+        t.style.gridRowEnd = "span " + Math.ceil((t.offsetHeight + gap * 1.15) / row);
+      });
+    }
+    layout();
+    if (!grid._gRO && "ResizeObserver" in window) {
+      var w = 0;
+      grid._gRO = new ResizeObserver(function () { if (grid.clientWidth !== w) { w = grid.clientWidth; layout(); } });
+      grid._gRO.observe(grid);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    function setActive(el, on) {
+      if (!el || el.classList.contains("is-active") === on) return;
+      el.classList.toggle("is-active", on);
+      var v = $(".g-preview", el);
+      if (!v || gReduce) return;
+      if (on) {
+        if (!v.getAttribute("src")) v.setAttribute("src", v.getAttribute("data-src"));
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+        v.onplaying = function () { if (el.classList.contains("is-active")) el.classList.add("is-playing"); };
+      } else {
+        v.pause();
+        el.classList.remove("is-playing");
+      }
+    }
+
+    // entrance: one soft, staggered rise each time the grid is drawn
+    if (!gReduce && "IntersectionObserver" in window) {
+      tiles.forEach(function (t) { t.classList.add("g-in"); });
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          en.target.classList.add("is-shown");
+          io.unobserve(en.target);
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -30px 0px" });
+      tiles.forEach(function (t) { io.observe(t); });
+    }
+
+    if (grid._gWired) { if (grid._gCenter) tiles.forEach(function (t) { grid._gCenter.observe(t); }); return; }
+    grid._gWired = true;
+
+    if (gFine) {
+      grid.addEventListener("mouseover", function (e) { setActive(e.target.closest && e.target.closest(".g-item"), true); });
+      grid.addEventListener("mouseout", function (e) {
+        var t = e.target.closest && e.target.closest(".g-item");
+        if (t && !t.contains(e.relatedTarget)) setActive(t, false);
+      });
+    } else if ("IntersectionObserver" in window) {
+      // touch screens: light up whichever tile sits in the middle band of the screen
+      var inBand = [];
+      grid._gCenter = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          var k = inBand.indexOf(en.target);
+          if (en.isIntersecting && k < 0) inBand.push(en.target);
+          if (!en.isIntersecting && k > -1) inBand.splice(k, 1);
+        });
+        inBand = inBand.filter(function (t) { return grid.contains(t); });
+        var mid = window.innerHeight / 2, best = null, bestD = Infinity;
+        inBand.forEach(function (t) {
+          var r = $(".g-frame", t).getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid);
+          if (d < bestD) { bestD = d; best = t; }
+        });
+        $$(".g-item", grid).forEach(function (t) { setActive(t, t === best); });
+      }, { rootMargin: "-38% 0px -38% 0px", threshold: [0, .25, .5, .75, 1] });
+      tiles.forEach(function (t) { grid._gCenter.observe(t); });
+    }
+    grid.addEventListener("focusin", function (e) { var t = e.target.closest(".g-item"); if (t && t.matches(":focus-visible")) setActive(t, true); });
+    grid.addEventListener("focusout", function (e) { var t = e.target.closest(".g-item"); if (t) setActive(t, false); });
+    // never keep previews running in a background tab
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) $$(".g-item.is-active", grid).forEach(function (t) { setActive(t, false); });
+    });
+  }
+
   /* ---------- Gallery + lightbox ---------- */
   function renderGallery() {
     var grid = $("[data-gallery]");
@@ -923,22 +1011,27 @@
     function mediaHtml(it, inLightbox) {
       var r = ratioSize[it.ratio] || [400, 500];
       if (it.src && it.type === "video") {
-        return inLightbox ? '<video src="' + esc(it.src) + '" ' + (it.poster ? 'poster="' + esc(it.poster) + '" ' : "") + "controls autoplay playsinline></video>"
-          : (it.poster ? '<img src="' + esc(it.poster) + '" alt="' + esc(it.title) + '" loading="lazy">' : '<video src="' + esc(it.src) + '#t=0.5" muted playsinline preload="metadata"></video>');
+        if (inLightbox) return '<video src="' + esc(it.src) + '" ' + (it.poster ? 'poster="' + esc(it.poster) + '" ' : "") + "controls autoplay playsinline></video>";
+        // tile: still poster, plus a muted preview that only loads when the tile is active
+        return (it.poster ? '<img src="' + esc(it.poster) + '" alt="' + esc(it.title) + '" loading="lazy" decoding="async">' : "") +
+          '<video class="g-preview" data-src="' + esc(it.src) + (it.poster ? "" : "#t=0.5") + '" muted loop playsinline preload="' + (it.poster ? "none" : "metadata") + '"' +
+          (it.poster ? "" : ' src="' + esc(it.src) + '#t=0.5"') + ' aria-hidden="true" tabindex="-1"></video>';
       }
-      if (it.src) return '<img src="' + esc(it.src) + '" alt="' + esc(it.title) + '" loading="lazy">';
-      return '<div class="ph-art">' + placeholderArt(it.category, it.title, r[0], r[1]) + "</div>";
+      if (it.src) return '<img src="' + esc(it.src) + '" alt="' + esc(it.title) + '" loading="lazy" decoding="async">';
+      return '<span class="ph-art">' + placeholderArt(it.category, it.title, r[0], r[1]) + "</span>";
     }
 
     function draw(filter) {
       visible = items.filter(function (it) { return filter === "all" || it.category === filter; }).slice(0, limit);
       grid.innerHTML = visible.length ? visible.map(function (it, i) {
-        return '<button class="g-item" type="button" data-i="' + i + '" aria-label="Open ' + esc(it.title) + '">' +
-          '<div class="g-media ' + (ratioClass[it.ratio] || "r-45") + '">' + mediaHtml(it, false) +
-            (it.type === "video" ? '<span class="g-play">' + icons.play + "</span>" : "") + "</div>" +
-          '<div class="g-cap"><b>' + esc(it.title) + "</b><span>" + esc(cats[it.category] || "") + (it.client ? ", " + esc(it.client) : "") + "</span></div>" +
+        return '<button class="g-item" type="button" data-i="' + i + '" style="--d:' + Math.min(i, 8) * 70 + 'ms" aria-label="Open ' + esc(it.title) + '">' +
+          '<span class="g-frame"><span class="g-media ' + (ratioClass[it.ratio] || "r-45") + '">' + mediaHtml(it, false) +
+            '<span class="g-edge" aria-hidden="true"></span></span>' +
+            (it.type === "video" ? '<span class="g-play" aria-hidden="true">' + icons.play + "</span>" : "") + "</span>" +
+          '<span class="g-cap"><b>' + esc(it.title) + "</b><span>" + esc(cats[it.category] || "") + (it.client ? ", " + esc(it.client) : "") + "</span></span>" +
         "</button>";
       }).join("") : '<p class="gallery-empty">New work in this category is coming soon.</p>';
+      galleryMotion(grid);
     }
 
     var filters = $(".gallery-filters");
@@ -967,6 +1060,8 @@
       cur = (i + visible.length) % visible.length;
       var it = visible[cur], r = ratioSize[it.ratio] || [400, 500];
       var media = $(".lightbox-media", lb);
+      $$(".g-item.is-active", grid).forEach(function (t) { t.classList.remove("is-active", "is-playing"); var v = $(".g-preview", t); if (v) v.pause(); });
+      media.classList.remove("is-swapping"); void media.offsetWidth; media.classList.add("is-swapping");
       media.innerHTML = it.src ? mediaHtml(it, true) :
         '<div class="ph-wrap" style="aspect-ratio:' + r[0] + "/" + r[1] + ";max-height:72vh;width:auto;height:min(72vh," + Math.round(520 * r[1] / r[0]) + 'px)">' + mediaHtml(it, true) + "</div>";
       $(".lightbox-cap", lb).innerHTML = "<b>" + esc(it.title) + "</b><span>" + esc(cats[it.category] || "") + (it.client ? ", " + esc(it.client) : "") +

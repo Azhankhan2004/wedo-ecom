@@ -277,7 +277,7 @@
               '<option value="video"' + (item.type === "video" ? " selected" : "") + ">Video (.mp4)</option>" +
             "</select></div>" +
             '<div class="field"><label for="g-ratio">Aspect ratio</label><select id="g-ratio" name="ratio">' +
-              ["9:16", "4:5", "1:1", "4:3", "16:9"].map(function (r) {
+              ["9:16", "3:4", "4:5", "1:1", "4:3", "16:9"].map(function (r) {
                 return '<option value="' + r + '"' + (item.ratio === r ? " selected" : "") + ">" + r + "</option>";
               }).join("") +
             "</select></div>" +
