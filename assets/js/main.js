@@ -922,7 +922,7 @@
   /* ---------- Packages (services page) ---------- */
   function priceHtml(p) {
     if (p.price == null || p.price === "") return 'Custom quote<small class="note">Priced after a short call</small>';
-    return esc(cfg.currency || "$") + esc(p.price) + (p.period ? " <small>" + esc(p.period) + "</small>" : "");
+    return esc(cfg.currency || "Rs ") + esc(typeof p.price === "number" ? p.price.toLocaleString("en-PK") : p.price) + (p.period ? " <small>" + esc(p.period) + "</small>" : "");
   }
 
   function renderPackages() {
@@ -1265,8 +1265,8 @@
   /* ---------- Contact form + project summary ---------- */
   function buildGrowthBrief(d) {
     var tier = "Launch Plan";
-    if (/\$5,000|\$10,000/i.test(d.budget)) tier = "Scale Plan";
-    else if (/\$2,000/i.test(d.budget)) tier = "Growth Plan";
+    if (/500,000/i.test(d.budget)) tier = "Scale Plan";
+    else if (/150,000/i.test(d.budget)) tier = "Growth Plan";
 
     var ch = d.challenges.toLowerCase();
     var focus = "Full-funnel store, creative & Meta ad audit";
@@ -1320,15 +1320,16 @@
     var svc = params.get("service");
     if (svc) { var box = $('input[name="services"][value="' + svc + '"]', form); if (box) box.checked = true; }
     var pkg = params.get("package");
-    if (pkg) { var goals = $("#f-goals", form); if (goals && !goals.value) goals.value = "Interested in the " + pkg + " package. "; }
+    if (pkg) { var note = $("#f-challenges", form); if (note && !note.value) note.value = (/free sample/i.test(pkg) ? "I'd like a free sample ad for: " : "Interested in the " + pkg + " package. "); }
 
     var rules = {
       name: function (v) { return v.trim().length >= 2 || "Enter your name."; },
       business: function (v) { return v.trim().length >= 2 || "Enter your business or brand name."; },
-      email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || "Enter a valid email, like name@brand.com."; },
+      whatsapp: function (v) { return v.replace(/\D/g, "").length >= 10 || "Enter your WhatsApp number, like 0300 1234567."; },
+      email: function (v) { return !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || "Enter a valid email, like name@brand.com."; },
       website: function (v) { return !v.trim() || /^(https?:\/\/)?[\w-]+(\.[\w-]+)+\S*$/i.test(v.trim()) || "Enter a valid link, like yourstore.com."; },
       budget: function (v) { return !!v || "Choose a monthly ad budget."; },
-      challenges: function (v) { return v.trim().length >= 10 || "Tell us a little more (at least 10 characters)."; },
+      challenges: function () { return true; },
       captcha: function (v) { return !form.elements.captcha || /^\d{5}$/.test(v.trim()) || "Type the 5 numbers from the picture."; }
     };
 
@@ -1366,18 +1367,18 @@
 
     function collect() {
       var d = {};
-      ["name", "business", "email", "website", "budget", "challenges", "goals"].forEach(function (n) { d[n] = form.elements[n].value.trim(); });
+      ["name", "business", "whatsapp", "email", "website", "budget", "challenges", "goals"].forEach(function (n) { d[n] = form.elements[n] ? form.elements[n].value.trim() : ""; });
       d.services = $$('input[name="services"]:checked', form).map(function (c) { return c.getAttribute("data-label"); }).join(", ");
       return d;
     }
     function briefText(d, brief) {
       return "Hi WeDo Ecom, here is my project inquiry.\n\n" +
-        "Name: " + d.name + "\nBusiness: " + d.business + "\nEmail: " + d.email +
+        "Name: " + d.name + "\nBusiness: " + d.business + "\nWhatsApp: " + d.whatsapp + (d.email ? "\nEmail: " + d.email : "") +
         (d.website ? "\nStore: " + d.website : "") +
         "\nServices: " + d.services +
         "\nMonthly ad budget: " + d.budget +
         
-        "\n\nChallenges: " + d.challenges +
+        (d.challenges ? "\n\nNotes: " + d.challenges : "") +
         (d.goals ? "\n\nGoals: " + d.goals : "");
     }
     function renderConfirmation(d, brief, sentToGoogle) {
@@ -1421,7 +1422,7 @@
 
       btn.disabled = true; btn.textContent = "Sending…";
       submitLead("inquiry", form, guard, {
-        name: d.name, business: d.business, email: d.email, store: d.website, services: d.services,
+        name: d.name, business: d.business, whatsapp: d.whatsapp, email: d.email, store: d.website, services: d.services,
         monthly_ad_budget: d.budget, challenges: d.challenges, goals: d.goals,
         suggested_package: brief.recommendedTier
       }).then(function (res) {

@@ -927,6 +927,9 @@ fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
 .bv-play svg { width: 24px; margin-left: 3px; }
 .bv-caption { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); white-space: nowrap; background: #FBF8F4; color: #0E0E10; font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 8px; }
 .bento-card--ugc:hover .bv-reel { transform: translateY(-6px) rotate(2deg); }
+.bv-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.bv-photo--real { overflow: hidden; background: #1a1012; }
+.bv-photo--real img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* trio + mini */
 .bv-trio { display: flex; gap: 14px; }
