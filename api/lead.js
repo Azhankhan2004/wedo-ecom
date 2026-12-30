@@ -268,9 +268,12 @@ module.exports = async function handler(req, res) {
     let v = null;
     try { v = await checkBotId({ advancedOptions: { headers: req.headers } }); }
     catch (e) { log("botid unavailable: " + e.message, kind); }
+    // BotID flagged real visitors (phones, in-app browsers) too, so it no longer
+    // blocks on its own: the CAPTCHA, honeypot, timing and rate limits below
+    // still stop bots. Only a known crawler is turned away here.
     if (v && v.isBot) {
-      log("blocked: botid" + (v.isVerifiedBot ? " (verified bot " + (v.verifiedBotName || "?") + ")" : ""), kind);
-      return reply(res, 403, { error: "We couldn't confirm you're a real visitor. Please refresh the page and try again, or message us on WhatsApp." });
+      log("botid flagged" + (v.isVerifiedBot ? " (verified bot " + (v.verifiedBotName || "?") + ")" : "") + ", continuing to captcha", kind);
+      if (v.isVerifiedBot) return reply(res, 403, { error: "We couldn't confirm you're a real visitor. Please message us on WhatsApp." });
     }
   }
   const input = data.fields && typeof data.fields === "object" ? data.fields : {};
