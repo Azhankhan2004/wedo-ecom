@@ -54,7 +54,7 @@
   var loaded = false;
   function load() {
     if (loaded) return; loaded = true;
-    ["scroll", "pointerdown", "keydown", "touchstart"].forEach(function (e) { window.removeEventListener(e, load); });
+    window.removeEventListener("scroll", onScroll);
     var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
     s1.async = true;
     s1.src = "https://embed.tawk.to/" + PROPERTY + "/" + WIDGET;
@@ -62,7 +62,10 @@
     s1.setAttribute("crossorigin", "*");
     s0.parentNode.insertBefore(s1, s0);
   }
-  ["scroll", "pointerdown", "keydown", "touchstart"].forEach(function (e) { window.addEventListener(e, load, { once: true, passive: true }); });
-  var later = function () { setTimeout(load, mobile ? 4000 : 2500); };
+  // Keep the hero clear: load the chat only after the visitor has scrolled
+  // past the first screen and a half, or after 20 seconds on the page.
+  function onScroll() { if (window.scrollY > window.innerHeight * 1.5) load(); }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  var later = function () { setTimeout(load, 20000); };
   if (document.readyState === "complete") later(); else window.addEventListener("load", later);
 })();
