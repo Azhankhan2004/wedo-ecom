@@ -24,7 +24,7 @@
       var label = p.alt + (p.carousel ? " (carousel)" : "") + ", see it on Instagram (opens in a new tab)";
       return (
         '<li class="ig-card">' +
-        '<a href="' + esc(data.profile) + '" target="_blank" rel="noopener" aria-label="' + esc(label) + '">' +
+        '<a href="' + esc(p.link || data.profile) + '" target="_blank" rel="noopener" aria-label="' + esc(label) + '">' +
         '<img src="' + esc(p.image) + '" alt="" width="720" height="900" loading="' + (i < 4 ? "eager" : "lazy") + '" decoding="async">' +
         (p.carousel ? stack : "") +
         "</a></li>"
