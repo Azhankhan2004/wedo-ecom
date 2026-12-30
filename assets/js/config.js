@@ -62,5 +62,5 @@ WEDO.config = {
   portalLogin: "",
 
   // Currency shown next to package prices
-  currency: "$"
+  currency: "Rs "
 };

@@ -39,6 +39,7 @@ async function sendEvent(req, event, person) {
     fbc: safeCookie(event.fbc) || safeCookie(cookie(req, "_fbc")) || undefined
   };
   if (person && person.email) user.em = [sha256(norm(person.email))];
+  if (person && person.phone) { let ph = String(person.phone).replace(/\D/g, ""); if (ph.startsWith("0")) ph = "92" + ph.slice(1); if (ph.length >= 10) user.ph = [sha256(ph)]; }
   if (person && person.name) {
     const parts = norm(person.name).split(/\s+/);
     if (parts[0]) user.fn = [sha256(parts[0])];

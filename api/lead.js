@@ -79,11 +79,12 @@ const SCHEMAS = {
     fields: {
       name: { max: 80, min: 2, required: true },
       business: { max: 120, min: 2, required: true },
-      email: { max: 120, email: true, required: true },
+      whatsapp: { max: 30, min: 10, phone: true, required: true },
+      email: { max: 120, email: true },
       store: { max: 200, url: true },
       services: { max: 200, required: true },
       monthly_ad_budget: { max: 60, required: true },
-      challenges: { max: 2000, min: 10, required: true },
+      challenges: { max: 2000 },
       goals: { max: 2000 },
       suggested_package: { max: 80 }
     }
@@ -117,6 +118,7 @@ function validate(kind, input) {
     if (v.length > rule.max) errors[name] = "This is too long.";
     else if (rule.min && v.length < rule.min) errors[name] = "This is too short.";
     else if (rule.email && !EMAIL_RE.test(v)) errors[name] = "Enter a valid email address.";
+    else if (rule.phone && !/^\+?[\d\s()-]{10,30}$/.test(v)) errors[name] = "Enter a valid WhatsApp number.";
     else if (rule.url && !URL_RE.test(v)) errors[name] = "Enter a valid link, like yourstore.com.";
     clean[name] = v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
   }
@@ -158,7 +160,7 @@ async function turnstileOk(token, ip) {
    Preferred: Gmail directly (set GMAIL_APP_PASSWORD, a Google "App password"
    for the inbox account). Fallback: FormSubmit. */
 const LABELS = {
-  name: "Name", business: "Business", email: "Email", store: "Store", services: "Services",
+  name: "Name", business: "Business", whatsapp: "WhatsApp", email: "Email", store: "Store", services: "Services",
   monthly_ad_budget: "Monthly ad budget", challenges: "Challenges", goals: "Goals",
   suggested_package: "Suggested package", focus: "Main focus", preferred_time: "Preferred time", message: "Message"
 };
@@ -292,7 +294,8 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  if (limited("email:" + clean.email.toLowerCase(), 3, 60 * 60 * 1000)) {
+  const who = (clean.email || clean.whatsapp || "").toLowerCase().replace(/\s+/g, "");
+  if (who && limited("who:" + who, 3, 60 * 60 * 1000)) {
     log("blocked: rate limit email", kind);
     return reply(res, 429, { error: "We already have your message. We'll reply soon, no need to send it again." });
   }
@@ -316,7 +319,7 @@ module.exports = async function handler(req, res) {
       const t = await meta.sendEvent(req, {
         name: ev.name, id: data.eid, custom: ev.custom,
         sourceUrl: data.page, fbp: data.fbp, fbc: data.fbc
-      }, { email: clean.email, name: clean.name });
+      }, { email: clean.email, phone: clean.whatsapp, name: clean.name });
       log("meta " + ev.name + ": " + (t.ok ? "sent" : t.why), kind);
     }
     return reply(res, 200, { ok: true, tracked: Boolean(ev && consent) });
