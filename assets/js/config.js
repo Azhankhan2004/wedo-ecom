@@ -29,7 +29,7 @@ WEDO.config = {
   whatsappMessage: "Hi WeDo Ecom, I'd like to talk about growing my store.",
 
   discordInvite: "https://discord.gg/your-invite", // TODO
-  bookingUrl: "https://calendly.com/your-link/strategy-call", // TODO: Calendly, Cal.com or Google Calendar booking link
+  bookingUrl: "https://wa.me/923192323279?text=Hi%20WeDo%20Ecom%2C%20I%27d%20like%20to%20book%20a%20free%20strategy%20call.%20My%20business%20is%3A%20", // booking goes to WhatsApp; swap for a Calendly link later if you want
 
   /* Contact form → Google Form
      1. Create a Google Form with the same questions as the contact page.
