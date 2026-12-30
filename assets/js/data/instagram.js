@@ -1,38 +1,27 @@
 /* Instagram posts shown in the swipe rail on the home page.
-   To add a post: export it as an image (720x900 px works well), put it in
-   assets/img/instagram/, and add a line below. Cards show in this order,
-   left to right: put a line at the top to show that post first.
-   carousel: true shows a small "more slides" icon on the card. */
+   These are real posts from @wedoecom0, newest first. To add one: save the
+   post image (720x900 px), put it in assets/img/instagram/, and add a line at
+   the top with its image, its post link, a short description and
+   carousel: true if it has more slides. */
 window.WEDO_INSTAGRAM = {
   profile: "https://www.instagram.com/wedoecom0/",
   handle: "@wedoecom0",
   posts: [
-    { image: "assets/img/instagram/post-2026-12-01.webp", alt: "Hello, we're WeDo Ecom.", type: "brand", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-02.webp", alt: "Signs your store needs a redesign", type: "educational", carousel: true },
-    { image: "assets/img/instagram/post-2026-12-03.webp", alt: "Stores that actually sell.", type: "promotional", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-04.webp", alt: "This or that? Pick a side.", type: "engagement", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-05.webp", alt: "Your store is your best salesperson.", type: "creative", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-07.webp", alt: "Countdown: is your store 12.12-ready?", type: "educational", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-08.webp", alt: "Ads that scale, not just spend.", type: "promotional", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-09.webp", alt: "In 10 seconds: what is ROAS?", type: "educational", carousel: true },
-    { image: "assets/img/instagram/post-2026-12-10.webp", alt: "Creatives that stop the scroll.", type: "promotional", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-11.webp", alt: "Fill in the blank: My store's biggest problem is...", type: "engagement", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-12.webp", alt: "Happy 12.12!", type: "promotional", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-14.webp", alt: "Anatomy of a product page that converts", type: "educational", carousel: true },
-    { image: "assets/img/instagram/post-2026-12-15.webp", alt: "Behind the build: brief to launch", type: "brand", carousel: true },
-    { image: "assets/img/instagram/post-2026-12-16.webp", alt: "5 hooks that stop the scroll", type: "educational", carousel: true },
-    { image: "assets/img/instagram/post-2026-12-17.webp", alt: "Mobile first. Always.", type: "educational", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-18.webp", alt: "Free store roast.", type: "promotional", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-19.webp", alt: "Rate this product page 1 to 10", type: "engagement", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-21.webp", alt: "Before you spend on ads, check this.", type: "educational", carousel: true },
-    { image: "assets/img/instagram/post-2026-12-22.webp", alt: "Good ads bring traffic. Great stores bring sales.", type: "creative", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-23.webp", alt: "Which ad wins?", type: "educational", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-24.webp", alt: "One team. Three skills.", type: "brand", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-25.webp", alt: "Merry Christmas & Happy Quaid Day", type: "brand", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-26.webp", alt: "You choose: what should we post more of?", type: "engagement", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-28.webp", alt: "Fix these before January", type: "educational", carousel: true },
-    { image: "assets/img/instagram/post-2026-12-29.webp", alt: "Pick your growth plan", type: "promotional", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-30.webp", alt: "Your 2027 goal list", type: "creative", carousel: false },
-    { image: "assets/img/instagram/post-2026-12-31.webp", alt: "Happy New Year. Let's grow.", type: "brand", carousel: false }
+    {"image": "assets/img/instagram/ig-DhaREWDIObZ.webp", "link": "https://www.instagram.com/p/DhaREWDIObZ/", "alt": "Customer ka checkout wala safar. 1 Product pasand aaya 2 Add to cart dabaya 3 Checkout: delivery Rs 350 4 Pehle account banayein 5 Customer:", "carousel": false},
+    {"image": "assets/img/instagram/ig-DhaO0fsG0l1.webp", "link": "https://www.instagram.com/p/DhaO0fsG0l1/", "alt": "Cart mein daala, phir gayab? Masla checkout ka hai. 5 cheezein jo order rok deti hain", "carousel": true},
+    {"image": "assets/img/instagram/ig-DhXsRcHFTsC.webp", "link": "https://www.instagram.com/p/DhXsRcHFTsC/", "alt": "AI ad banwane ka pehla din. Seller: Asli lagni chahiye. AI: Dear valued customer. Seller: Thora desi karo. AI: Salam, valued customer. Custo", "carousel": false},
+    {"image": "assets/img/instagram/ig-DhXqBS_m88W.webp", "link": "https://www.instagram.com/p/DhXqBS_m88W/", "alt": "AI ad fake kyun lagta hai? Masla AI ka nahi, tareeqe ka hai. 4 galtiyan jo ad ko robot bana deti hain.", "carousel": false},
+    {"image": "assets/img/instagram/ig-DhVHePDESu5.webp", "link": "https://www.instagram.com/p/DhVHePDESu5/", "alt": "Meta ads ke expert mashware. Cousin: raat 12 baje lagao. Dost: sirf 18-24 target karo. Chacha: boost kar do bas. YouTube: ye setting on karo", "carousel": false},
+    {"image": "assets/img/instagram/ig-DhVFPN2kWn6.webp", "link": "https://www.instagram.com/p/DhVFPN2kWn6/", "alt": "Meta ads ke 4 jhoot jo sab maante. Aap bhi to nahi maante?", "carousel": true},
+    {"image": "assets/img/instagram/ig-DhSirQAIejg.webp", "link": "https://www.instagram.com/p/DhSirQAIejg/", "alt": "Seller ka winning ad. Week 1 ye ad to sona hai, week 2 budget double karo, week 3 orders kam kyun, week 4 Meta ka masla hai. Customer: 15 da", "carousel": false},
+    {"image": "assets/img/instagram/ig-DhSgckIoJnJ.webp", "link": "https://www.instagram.com/p/DhSgckIoJnJ/", "alt": "Ad pehle chalta tha, ab nahi? Ad kharab nahi, purana ho gaya. Creative fatigue ke 5 nishan aur hal", "carousel": true},
+    {"image": "assets/img/instagram/ig-DhP94jJEais.webp", "link": "https://www.instagram.com/p/DhP94jJEais/", "alt": "Mahine ke end pe hisaab. Ads Manager: ROAS 4! Seller: Ameer ho gaye! Supplier: Payment? Courier: Return charges? Jeb: Kaunsa ROAS?", "carousel": false},
+    {"image": "assets/img/instagram/ig-DhP7pR9oJL2.webp", "link": "https://www.instagram.com/p/DhP7pR9oJL2/", "alt": "ROAS acha, bachat zero? ROAS aur profit ek cheez nahi.", "carousel": true},
+    {"image": "assets/img/instagram/ig-DhNZF5KlqJc.webp", "link": "https://www.instagram.com/p/DhNZF5KlqJc/", "alt": "Naya seller, product dhoondte hue. Hafta 1: Kuch unique! Hafta 2: 47 videos dekh li. Hafta 3: 12 doston se poocha. Hafta 4: Chalo, phone cov", "carousel": false},
+    {"image": "assets/img/instagram/ig-DhNW3iwHPSV.webp", "link": "https://www.instagram.com/p/DhNW3iwHPSV/", "alt": "Kaunsa product bechein? Stock lene se pehle ye parho.", "carousel": true},
+    {"image": "assets/img/instagram/ig-DhK0S_oHkPJ.webp", "link": "https://www.instagram.com/p/DhK0S_oHkPJ/", "alt": "Seller, order se pehle aur baad. Order se pehle: Ji ji, abhi batata hoon. Order ke din: Shukriya. 1 hafte baad: Seen. 1 mahine baad: Naye cu", "carousel": false},
+    {"image": "assets/img/instagram/ig-DhKyEZGINRE.webp", "link": "https://www.instagram.com/p/DhKyEZGINRE/", "alt": "Order aaya, customer bhool gaye? Purana customer bhi sales hai.", "carousel": true},
+    {"image": "assets/img/instagram/ig-DhIPgJGFZQ_.webp", "link": "https://www.instagram.com/p/DhIPgJGFZQ_/", "alt": "Seller ki 30 second ki video ad. 0-10 sec logo ghoom raha hai, 10-20 sec Hello dosto, 20-29 sec drone shot, 30 sec product. Customer: 2 sec ", "carousel": false},
+    {"image": "assets/img/instagram/ig-DhINQYWFVcy.webp", "link": "https://www.instagram.com/p/DhINQYWFVcy/", "alt": "Ad chala, 3 second, scroll! Masla aksar hook ka hota hai.", "carousel": true}
   ]
 };
