@@ -25,7 +25,7 @@ WEDO.config = {
 
   // WhatsApp number in international format, digits only (no +, spaces or dashes).
   // Example for Pakistan: 923001234567
-  whatsappNumber: "923000000000", // TODO
+  whatsappNumber: "923192323279",
   whatsappMessage: "Hi WeDo Ecom, I'd like to talk about growing my store.",
 
   discordInvite: "https://discord.gg/your-invite", // TODO
