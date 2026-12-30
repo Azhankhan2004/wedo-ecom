@@ -22,6 +22,13 @@ WEDO.galleryCategories = {
 
 WEDO.gallery = [
   { title: "Cinematic AI commercials", client: "Showreel", category: "product", type: "video", ratio: "16:9", src: "assets/media/gallery/cinematic-ai-commercials.mp4", poster: "assets/media/gallery/cinematic-ai-commercials-poster.webp" },
+  { title: "Shaadi ki raat: Catch 22 story ad", client: "Scents N Stories · sample ad", category: "product", type: "video", ratio: "9:16", src: "assets/media/gallery/catch22-story-ad.mp4", poster: "assets/media/gallery/catch22-story-ad-poster.webp" },
+  { title: "Catch 22 fragrance notes", client: "Scents N Stories · sample ad", category: "product", type: "video", ratio: "9:16", src: "assets/media/gallery/catch22-notes-ad.mp4", poster: "assets/media/gallery/catch22-notes-ad-poster.webp" },
+  { title: "Electric fabric shaver, Urdu voiceover", client: "Gharstore.pk · sample ad", category: "ugc", type: "video", ratio: "9:16", src: "assets/media/gallery/fabric-shaver-ad.mp4", poster: "assets/media/gallery/fabric-shaver-ad-poster.webp" },
+  { title: "Picky eater to cheesy mac", client: "NumNumm · sample ad", category: "ugc", type: "video", ratio: "9:16", src: "assets/media/gallery/cheesy-mac-ad.mp4", poster: "assets/media/gallery/cheesy-mac-ad-poster.webp" },
+  { title: "Maroon Kairi embroidered suit", client: "Zauqposh · sample ad", category: "product", type: "video", ratio: "9:16", src: "assets/media/gallery/maroon-kairi-ad.mp4", poster: "assets/media/gallery/maroon-kairi-ad-poster.webp" },
+  { title: "Bear Ears zip-up hoodie", client: "Perky Labels · sample ad", category: "ad-creative", type: "video", ratio: "9:16", src: "assets/media/gallery/hoodie-ad.mp4", poster: "assets/media/gallery/hoodie-ad-poster.webp" },
+  { title: "Classic yellow mustard", client: "The Vittles Company · sample ad", category: "ad-creative", type: "video", ratio: "9:16", src: "assets/media/gallery/mustard-ad.mp4", poster: "assets/media/gallery/mustard-ad-poster.webp" },
   { title: "Unboxing my first Movado", client: "Legacy Wear", category: "ugc", type: "video", ratio: "9:16", src: "assets/media/gallery/movado-unboxing-ugc.mp4", poster: "assets/media/gallery/movado-unboxing-ugc-poster.webp" },
   { title: "Your next everyday icon", client: "Legacy Wear", category: "ad-creative", type: "image", ratio: "1:1", src: "assets/media/gallery/everyday-icon-static.webp" },
   { title: "Vitamin C serum routine", client: "Skincare", category: "ugc", type: "video", ratio: "9:16", src: "assets/media/gallery/vitamin-c-serum-ugc.mp4", poster: "assets/media/gallery/vitamin-c-serum-ugc-poster.webp" },
@@ -32,16 +39,4 @@ WEDO.gallery = [
   { title: "Movado collection launch", client: "Legacy Wear", category: "ad-creative", type: "image", ratio: "3:4", src: "assets/media/gallery/movado-collection.webp" },
   { title: "PRX duo product shot", client: "Legacy Wear", category: "product", type: "image", ratio: "3:4", src: "assets/media/gallery/prx-duo-product.webp" },
   { title: "Creator gift-box opener", client: "Legacy Wear", category: "ugc", type: "image", ratio: "9:16", src: "assets/media/gallery/legacy-wear-ugc-still.webp" },
-  { title: "Serum morning routine", client: "Skincare", category: "ugc", type: "video", ratio: "9:16", src: "", poster: "" },
-  { title: "Summer sale carousel", client: "Fashion", category: "ad-creative", type: "image", ratio: "4:5", src: "" },
-  { title: "Storefront redesign", client: "Home & living", category: "shopify", type: "image", ratio: "4:3", src: "" },
-  { title: "Kitchen gadget hook test", client: "Home gadgets", category: "ugc", type: "video", ratio: "9:16", src: "", poster: "" },
-  { title: "Hero product shot", client: "Fragrance", category: "product", type: "image", ratio: "1:1", src: "" },
-  { title: "Launch announcement", client: "Streetwear", category: "visuals", type: "image", ratio: "4:5", src: "" },
-  { title: "Unboxing reaction", client: "Tech accessories", category: "ugc", type: "video", ratio: "9:16", src: "", poster: "" },
-  { title: "Mobile product page", client: "Skincare", category: "shopify", type: "image", ratio: "9:16", src: "" },
-  { title: "Benefit-led static ad", client: "Supplements", category: "ad-creative", type: "image", ratio: "1:1", src: "" },
-  { title: "Before and after product ad", client: "Cleaning", category: "product", type: "image", ratio: "4:5", src: "" },
-  { title: "Eid campaign banner", client: "Modest fashion", category: "visuals", type: "image", ratio: "16:9", src: "" },
-  { title: "Problem-solution UGC", client: "Pet care", category: "ugc", type: "video", ratio: "9:16", src: "", poster: "" }
 ];
