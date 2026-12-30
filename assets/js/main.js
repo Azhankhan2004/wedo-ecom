@@ -562,7 +562,7 @@
             return '<li><a href="' + n[0] + '"' + (n[2] === current ? ' aria-current="page"' : "") + ">" + n[1] + "</a></li>";
           }).join("") + "</ul>" +
           (cfg.portalLogin ? '<a class="nav-login" href="' + esc(cfg.portalLogin) + '">Client login</a>' : "") +
-          '<a class="btn btn--primary btn--sm" data-link="booking">Book a free strategy call</a>' +
+          '<a class="btn btn--primary btn--sm" href="contact.html?service=ai-ugc&amp;package=Free%20sample%20ad#inquiry">Get a free sample ad</a>' +
         "</nav>" +
       "</div>";
 
