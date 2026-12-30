@@ -18,12 +18,12 @@ WEDO.services = [
   {
     id: "meta-ads",
     name: "Meta Ads Management",
-    packagesNote: "Ad spend is paid directly to Meta and is not included.",
+    packagesNote: "Management fee only. Ad spend is paid directly to Meta and is not included. We suggest at least Rs 30,000 a month in ad spend to start.",
     packages: [
       {
         name: "Launch",
         for: "For brands running their first serious campaigns.",
-        price: null, period: "/month", // TODO: set price
+        price: 20000, period: "/month",
         features: [
           "1 ad account, up to 2 campaigns",
           "Pixel and tracking setup check",
@@ -35,7 +35,7 @@ WEDO.services = [
       {
         name: "Growth",
         for: "For stores with steady sales that want to scale profitably.",
-        price: null, period: "/month", // TODO
+        price: 35000, period: "/month",
         featured: true,
         features: [
           "Up to 4 campaigns, including retargeting",
@@ -48,7 +48,7 @@ WEDO.services = [
       {
         name: "Scale",
         for: "For brands spending more and ready to grow fast.",
-        price: null, period: "/month", // TODO
+        price: 60000, period: "/month",
         features: [
           "Full-funnel campaign structure",
           "Unlimited ad variations and testing",
@@ -62,12 +62,12 @@ WEDO.services = [
   {
     id: "ai-ugc",
     name: "AI UGC Video Ads",
-    packagesNote: "All videos are delivered in 9:16, with 1:1 and 4:5 versions on request.",
+    packagesNote: "Your first sample ad is free. All videos are delivered in 9:16, with 1:1 and 4:5 versions on request.",
     packages: [
       {
         name: "Starter",
         for: "Test a new product with a few strong angles.",
-        price: null, period: "one-time", // TODO
+        price: 7500, period: "3 videos",
         features: [
           "3 AI UGC video ads",
           "3 different hooks",
@@ -79,7 +79,7 @@ WEDO.services = [
       {
         name: "Growth",
         for: "Feed your ad account with steady new creatives.",
-        price: null, period: "one-time", // TODO
+        price: 18000, period: "8 videos / month",
         featured: true,
         features: [
           "8 AI UGC video ads",
@@ -92,7 +92,7 @@ WEDO.services = [
       {
         name: "Scale",
         for: "A full creative library for brands that test a lot.",
-        price: null, period: "/month", // TODO
+        price: 30000, period: "15 videos / month",
         features: [
           "15 AI UGC video ads every month",
           "Multiple creators and styles",
